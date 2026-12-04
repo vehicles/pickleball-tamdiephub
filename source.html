@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tam Điệp PickleHub</title>
+    <link rel="icon" type="image/png" href="td_hub-removebg-preview.png">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Thư viện SheetJS hỗ trợ xuất file Excel (.xlsx) chuẩn định dạng -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -16,15 +20,18 @@
             --td-gold: #FACC15;
             --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         }
+
         html {
             scroll-behavior: smooth;
         }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #FFFFFF;
             color: #111827;
             -webkit-tap-highlight-color: transparent;
         }
+
         .bg-td { background-color: var(--td-primary); }
         .bg-td-dark { background-color: var(--td-dark); }
         .bg-td-light { background-color: var(--td-light); }
@@ -35,7 +42,7 @@
         .focus\:border-td:focus { border-color: var(--td-primary); }
 
         .scroll-target {
-            scroll-margin-top: 84px;
+            scroll-margin-top: 92px;
         }
 
         .hero-teal-gradient {
@@ -47,6 +54,33 @@
         .footer-teal-gradient {
             background: radial-gradient(circle at 85% 15%, rgba(94, 234, 212, 0.22), transparent 45%),
                         linear-gradient(135deg, #0D5C57 0%, #115E59 55%, #0F766E 100%);
+        }
+
+        /* Khối logo nổi 3D không vòng viền ngoài, cắt sát mép loại bỏ vòng trắng */
+        .logo-3d-badge {
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+            background: transparent;
+            box-shadow:
+                0 10px 18px -4px rgba(13, 92, 87, 0.42),
+                0 4px 8px -2px rgba(0, 0, 0, 0.22);
+            transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth);
+        }
+
+        .logo-3d-badge:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow:
+                0 14px 24px -4px rgba(13, 92, 87, 0.52),
+                0 6px 12px -2px rgba(0, 0, 0, 0.28);
+        }
+
+        .logo-3d-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.26);
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
         }
 
         .glass-pill {
@@ -61,6 +95,7 @@
             border: 1px solid rgba(255, 255, 255, 0.22);
             transition: transform 0.28s var(--ease-smooth), background 0.28s var(--ease-smooth);
         }
+
         .glass-tile:hover {
             transform: translateY(-2px);
             background: rgba(255, 255, 255, 0.18);
@@ -70,6 +105,7 @@
             will-change: transform;
             transition: transform 0.12s var(--ease-smooth);
         }
+
         .parallax-fg {
             will-change: transform;
             transition: transform 0.12s var(--ease-smooth);
@@ -81,6 +117,7 @@
             box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
             transition: transform 0.32s var(--ease-smooth), box-shadow 0.32s var(--ease-smooth), border-color 0.32s var(--ease-smooth);
         }
+
         .card-elevated:hover {
             transform: translateY(-4px);
             box-shadow: 0 14px 30px -10px rgba(13, 148, 136, 0.18);
@@ -92,6 +129,7 @@
             border: 1.5px solid #FACC15;
             box-shadow: 0 10px 26px -8px rgba(234, 179, 8, 0.22);
         }
+
         .rank-1-card:hover {
             border-color: #EAB308;
             box-shadow: 0 16px 34px -10px rgba(234, 179, 8, 0.3);
@@ -114,12 +152,21 @@
             border: 1px solid rgba(13, 148, 136, 0.28);
         }
 
-        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
 
         @keyframes viewFadeSlide {
-            from { opacity: 0; transform: translateY(12px) scale(0.992); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.992);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
+
         .animate-view {
             animation: viewFadeSlide 0.38s var(--ease-smooth) forwards;
         }
@@ -133,20 +180,20 @@
 <body class="min-h-screen flex flex-col bg-white text-gray-900">
 
     <!-- TOAST -->
-    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toastContainer" class="fixed top-24 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- =====================================================================
-         1. HEADER / TOOLBAR MENU
+1. HEADER / TOOLBAR MENU (LOGO NỔI 3D KHÔNG VÒNG TRÒN NGOÀI)
     ====================================================================== -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-teal-900/10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <button type="button" onclick="goToHubSection('hero-top')" class="cursor-pointer flex items-center gap-2.5 shrink-0 group text-left">
-                <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm shrink-0">
-                    <img src="td_hub.png" alt="Logo Tam Điệp Pickleball Club" class="club-logo-img w-full h-full object-cover">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
+            <button type="button" onclick="goToHubSection('hero-top')" class="cursor-pointer flex items-center gap-3.5 shrink-0 group text-left">
+                <div class="logo-3d-badge w-16 h-16 shrink-0">
+                    <img src="td_hub.png" alt="Logo Tam Điệp Pickleball Club" class="club-logo-img logo-3d-img">
                 </div>
                 <div class="leading-tight">
-                    <div class="font-black text-sm sm:text-base tracking-tight text-gray-900">PickleHub</div>
-                    <div class="text-[10px] font-extrabold tracking-wider text-td uppercase">Tam Điệp • Ninh Bình</div>
+                    <div class="font-black text-base sm:text-lg tracking-tight text-gray-900">PickleHub</div>
+                    <div class="text-[11px] font-extrabold tracking-wider text-td uppercase">Tam Điệp • Ninh Bình</div>
                 </div>
             </button>
 
@@ -290,21 +337,9 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <button type="button" onclick="navigateToPage('register')" class="px-6 py-3 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-lg transition-all duration-300">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <i data-lucide="user-plus" class="w-8 h-8"></i>
                         <span>Đăng ký</span>
-                    </button>
-                    <button type="button" onclick="goToHubSection('section-ranking')" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
-                        <i data-lucide="trophy" class="w-4 h-4 text-amber-300"></i>
-                        <span>Bảng xếp hạng</span>
-                    </button>
-                    <button type="button" onclick="goToHubSection('section-pending-public')" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
-                        <i data-lucide="clock" class="w-4 h-4 text-amber-300"></i>
-                        <span>Chờ duyệt</span>
-                    </button>
-                    <button type="button" onclick="goToHubSection('section-events')" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
-                        <i data-lucide="calendar-days" class="w-4 h-4 text-amber-300"></i>
-                        <span>Sự kiện</span>
-                    </button>
+                    </button>                    
                 </div>
 
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-3 text-left">
@@ -329,7 +364,7 @@
                     <button type="button" onclick="goToHubSection('section-pending-public')" class="cursor-pointer rounded-2xl glass-tile p-4 text-left w-full">
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-100/90 flex items-center gap-1.5">
                             <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>
-                            <span>VĐV CHỜ DUYỆT</span>
+                            <span>CHỜ DUYỆT</span>
                         </div>
                         <div id="bannerPendingCount" class="text-lg sm:text-xl font-black text-white mt-1 tabular-nums">0 Hồ sơ</div>
                         <div class="text-[11px] text-teal-100/80">Nhấn để xem danh sách chờ duyệt</div>
@@ -344,6 +379,9 @@
                         <div class="text-[11px] text-teal-100/80">Giải đấu & Tryout Tam Điệp</div>
                     </button>
                 </div>
+
+                <!-- KHỐI HIỂN THỊ HÌNH ẢNH & THÔNG TIN GIẢI ĐẤU MỚI NHẤT NGAY TRÊN BANNER TRANG CHỦ -->
+                <div id="heroFeaturedEventContainer" class="pt-3"></div>
             </div>
         </section>
 
@@ -356,7 +394,6 @@
                         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 mt-1">
                             Điểm Trình
                         </h2>
-                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Xem điểm gốc đối chiếu, điểm trình Tam Điệp, biến động điểm và bấm biểu tượng <strong class="inline-flex items-center align-middle"><i data-lucide="info" class="w-3.5 h-3.5 text-td-dark"></i></strong> để xem hồ sơ & lịch sử.</p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -375,7 +412,7 @@
 
                 <div id="rankingCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-                <!-- TIÊU CHÍ CỘNG / TRỪ ĐIỂM SAU MỖI GIẢI (HIỂN THỊ Ở CUỐI BXH - CHẾ ĐỘ KHÁCH & BTC) -->
+                <!-- TIÊU CHÍ CỘNG / TRỪ ĐIỂM SAU MỖI GIẢI -->
                 <div id="rankingPointCriteriaBox" class="rounded-3xl border border-teal-900/15 bg-gradient-to-br from-teal-50/70 via-white to-amber-50/35 p-5 sm:p-6 shadow-xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-teal-900/10 pb-3">
                         <div>
@@ -428,7 +465,7 @@
                     <div>
                         <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">HỒ SƠ ĐĂNG KÝ MỚI • ĐỒNG BỘ REALTIME</span>
                         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 mt-1">
-                            Danh Sách
+                            Danh Sách (<span id="publicPendingCount">0</span>)
                         </h2>
                         <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Hồ sơ VĐV vừa đăng ký sẽ tự động xuất hiện ở danh sách chờ duyệt realtime cho mọi người trước khi BTC phê duyệt lên Bảng xếp hạng.</p>
                     </div>
@@ -457,7 +494,7 @@
                         <button id="btnAddEventBtc" type="button" onclick="openCreateEventModal()" class="hidden px-4 py-2 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
                             <span>Tạo sự kiện mới (BTC)</span>
-                        </button>                        
+                        </button>
                     </div>
                 </div>
 
@@ -677,114 +714,135 @@
         </div>
     </div>
 
-	<!-- PAGE 3: EVENT REGISTRATION & PARTICIPANT LIST -->
-	<div id="page-event-register" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 animate-view">
-		<div class="flex items-center justify-between gap-3">
-			<button type="button" onclick="goToHubSection('section-events')" class="px-4 py-2 rounded-full bg-white border border-gray-200 hover:border-td text-xs font-extrabold text-gray-700 inline-flex items-center gap-1.5 transition">
-				<i data-lucide="arrow-left" class="w-4 h-4"></i>
-				<span>Quay lại danh sách giải đấu</span>
-			</button>
-		</div>
-
-		<!-- Thông tin giải đấu -->
-		<div id="eventPageHeroCard" class="card-elevated rounded-3xl overflow-hidden"></div>
-
-		<!-- Form đăng ký tham gia giải -->
-		<div id="eventPageFormCard" class="card-elevated rounded-3xl p-6 space-y-4">
-			<div>
-				<span class="text-[11px] font-black uppercase tracking-wider text-td">Đăng ký thi đấu</span>
-				<h3 class="text-lg font-black text-gray-900">Phiếu Đăng Ký Tham Gia Giải Đấu</h3>
-			</div>
-
-			<form onsubmit="submitEventPageRegistration(event)" class="space-y-4">
-				<input type="hidden" id="eventPageEventId">
-
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Nội dung thi đấu *</label>
-						<select id="eventPageCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold bg-white focus:outline-none focus:border-td"></select>
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Điểm trình Tam Điệp hiện tại *</label>
-						<input id="eventPageScore" type="number" step="0.01" min="1.50" max="6.50" required value="2.80" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-td text-sm font-black text-td-dark focus:outline-none">
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Họ và tên VĐV *</label>
-						<input id="eventPageName" type="text" required placeholder="Nhập họ tên VĐV" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-td">
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Số điện thoại / Zalo *</label>
-						<input id="eventPagePhone" type="tel" required placeholder="Nhập SĐT liên hệ" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">CLB / Cụm sân</label>
-						<input id="eventPageClub" type="text" value="TT Pickleball Tam Điệp" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Tên Partner / Đồng đội (nếu đánh đôi)</label>
-						<input id="eventPagePartner" type="text" placeholder="VD: Trần Văn Bình (2.75)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-					</div>
-					<div class="sm:col-span-2">
-						<label class="block text-xs font-bold text-gray-700 mb-1">Ghi chú cho BTC</label>
-						<textarea id="eventPageNote" rows="2" placeholder="VD: Xin xếp lịch buổi chiều..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-td"></textarea>
-					</div>
-				</div>
-
-				<div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
-					<button type="button" onclick="goToHubSection('section-events')" class="px-4 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">Quay lại sự kiện</button>
-					<button type="submit" id="btnSubmitEventPageReg" class="px-6 py-3 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
-						<i data-lucide="check-circle-2" class="w-4 h-4"></i>
-						<span>Xác nhận đăng ký giải</span>
-					</button>
-				</div>
-			</form>
-		</div>
-
-		<!-- Danh sách VĐV đã đăng ký giải -->
-		<div class="card-elevated rounded-3xl overflow-hidden">
-			<div class="px-6 py-4 border-b border-gray-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<span class="text-[10px] font-black uppercase tracking-wider text-td">Danh sách VĐV của giải</span>
-					<h3 class="text-base sm:text-lg font-black text-gray-900 mt-0.5">
-						VĐV Đã Đăng Ký (<span id="eventPageRegCount">0</span>)
-					</h3>
-				</div>
-				<select id="eventPageFilterCategory" onchange="renderEventPageRegistrations()" class="px-3.5 py-2 rounded-full border border-gray-300 bg-white text-xs font-bold text-gray-800 focus:outline-none focus:border-td">
-					<option value="ALL">Tất cả nội dung</option>
-				</select>
-			</div>
-
-			<div class="overflow-x-auto">
-				<table class="w-full text-left border-collapse text-xs sm:text-sm">
-					<thead>
-						<tr class="bg-teal-950 text-white text-[11px] uppercase">
-							<th class="py-3 px-4">#</th>
-							<th class="py-3 px-4">VĐV</th>
-							<th class="py-3 px-4">SĐT / Zalo</th>
-							<th class="py-3 px-4">Nội dung</th>
-							<th class="py-3 px-4 text-center">Điểm trình</th>
-							<th class="py-3 px-4">Partner / CLB</th>
-							<th id="eventPageActionHeader" class="hidden py-3 px-4 text-center">BTC</th>
-						</tr>
-					</thead>
-					<tbody id="eventPageRegistrationsBody" class="divide-y divide-gray-200"></tbody>
-				</table>
-			</div>
-		</div>
-	</div>
     <!-- =====================================================================
-         FOOTER BO TRÒN GÓC TRÊN + ĐỒNG BỘ MÀU TEAL + LOGO + ICON LUCIDE
+         TRANG 3: ĐĂNG KÝ SỰ KIỆN & DANH SÁCH VĐV / CẶP ĐẤU THAM GIA (CARD VIEW + XUẤT EXCEL BTC)
+    ====================================================================== -->
+    <div id="page-event-register" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 animate-view">
+        <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="goToHubSection('section-events')" class="px-4 py-2 rounded-full bg-white border border-gray-200 hover:border-td text-xs font-extrabold text-gray-700 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Quay lại danh sách giải đấu</span>
+            </button>
+        </div>
+
+        <div id="eventPageHeroCard" class="card-elevated rounded-3xl overflow-hidden"></div>
+
+        <div id="eventPageFormCard" class="card-elevated rounded-3xl p-6 space-y-4">
+            <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-td">Đăng ký thi đấu</span>
+                <h3 class="text-lg font-black text-gray-900">Phiếu Đăng Ký Cặp Đấu / VĐV Tham Gia Giải</h3>
+            </div>
+
+            <form onsubmit="submitEventPageRegistration(event)" class="space-y-4">
+                <input type="hidden" id="eventPageEventId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Nội dung thi đấu *</label>
+                        <select id="eventPageCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold bg-white focus:outline-none focus:border-td"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">CLB / Cụm sân</label>
+                        <input id="eventPageClub" type="text" value="TT Pickleball Tam Điệp" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+
+                    <!-- KHỐI VĐV 1 -->
+                    <div class="p-3.5 rounded-2xl bg-teal-50/50 border border-teal-200/80 space-y-2.5">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-td-dark flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-td text-white text-[10px] flex items-center justify-center">1</span>
+                            <span>Thông tin VĐV 1 (Chính)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Họ và tên VĐV 1 *</label>
+                                <input id="eventPageName" type="text" required placeholder="VD: Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold focus:outline-none focus:border-td">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-td-dark mb-1">Trình VĐV 1 *</label>
+                                <input id="eventPageScore" type="number" step="0.01" min="1.50" max="6.50" required value="2.80" class="w-full px-2.5 py-2 rounded-xl border-2 border-td bg-white text-sm font-black text-center text-td-dark focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Số điện thoại / Zalo liên hệ *</label>
+                            <input id="eventPagePhone" type="tel" required placeholder="Nhập SĐT liên hệ" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+
+                    <!-- KHỐI VĐV 2 (PARTNER) -->
+                    <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-2.5">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] flex items-center justify-center">2</span>
+                            <span>Thông tin VĐV 2 (Partner / Đồng đội)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Họ và tên VĐV 2</label>
+                                <input id="eventPagePartner" type="text" placeholder="VD: Trần Văn Bình" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold focus:outline-none focus:border-td">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-amber-800 mb-1">Trình VĐV 2</label>
+                                <input id="eventPagePartnerScore" type="number" step="0.01" min="1.50" max="6.50" placeholder="2.75" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-sm font-black text-center text-amber-900 focus:outline-none focus:border-td">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Ghi chú cho BTC</label>
+                            <input id="eventPageNote" type="text" placeholder="VD: Xin xếp lịch buổi chiều..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="goToHubSection('section-events')" class="px-4 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">Quay lại sự kiện</button>
+                    <button type="submit" id="btnSubmitEventPageReg" class="px-6 py-3 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Xác nhận đăng ký giải</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- KHU VỰC DANH SÁCH VĐV / CẶP ĐẤU ĐÃ ĐĂNG KÝ (CARD VIEW + NÚT XUẤT EXCEL CHỈ HIỆN Ở CHẾ ĐỘ BTC) -->
+        <div class="space-y-4">
+            <div class="card-elevated rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-teal-50/30 to-white">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-td">Danh sách cặp đấu & VĐV của giải</span>
+                    <h3 class="text-lg sm:text-xl font-black text-gray-900 mt-0.5 flex items-center gap-2">
+                        <span>Đã Đăng Ký (<span id="eventPageRegCount">0</span>)</span>
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Hiển thị chi tiết từng cặp VĐV1 & VĐV2 kèm điểm trình từng người và tổng trình cặp.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="eventPageFilterCategory" onchange="renderEventPageRegistrations()" class="px-3.5 py-2 rounded-full border border-gray-300 bg-white text-xs font-bold text-gray-800 focus:outline-none focus:border-td">
+                        <option value="ALL">Tất cả nội dung</option>
+                    </select>
+
+                    <!-- NÚT XUẤT EXCEL CHỈ HIỂN THỊ KHI Ở CHẾ ĐỘ BTC -->
+                    <button id="btnExportEventExcel" type="button" onclick="exportEventRegistrationsExcel()" class="hidden px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>Xuất Excel (.xlsx)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LƯỚI CARD VIEW DANH SÁCH ĐĂNG KÝ -->
+            <div id="eventPageRegistrationsCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FOOTER (LOGO NỔI 3D KHÔNG VÒNG TRÒN NGOÀI)
     ====================================================================== -->
     <footer class="mt-10 footer-teal-gradient text-teal-50 rounded-t-3xl border-t border-teal-300/30 shadow-inner">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div class="space-y-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm shrink-0">
-                        <img src="td_hub.png" alt="Logo Tam Điệp Pickleball Club" class="club-logo-img w-full h-full object-cover">
+                <div class="flex items-center gap-4">
+                    <div class="logo-3d-badge w-20 h-20 shrink-0">
+                        <img src="td_hub.png" alt="Logo Tam Điệp Pickleball Club" class="club-logo-img logo-3d-img">
                     </div>
                     <div>
-                        <div class="font-black text-white text-base tracking-tight">PickleHub</div>
-                        <div class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Tam Điệp • Ninh Bình</div>
+                        <div class="font-black text-white text-lg sm:text-xl tracking-tight">PickleHub</div>
+                        <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">Tam Điệp • Ninh Bình</div>
                     </div>
                 </div>
             </div>
@@ -896,7 +954,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL CHẤM ĐIỂM CHI TIẾT BTC (TIÊU CHÍ CỘNG/TRỪ ĐIỂM SAU MỖI GIẢI)
+         MODAL CHẤM ĐIỂM CHI TIẾT BTC
     ====================================================================== -->
     <div id="btcScoreModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-gray-200 animate-view">
@@ -954,62 +1012,308 @@
     </div>
 
     <!-- =====================================================================
-         MODAL TẠO SỰ KIỆN MỚI (CHỈ BTC)
+         MODAL TẠO SỰ KIỆN MỚI (CHỈ BTC - HIỆN ĐẦY ĐỦ LÊN BANNER TRANG CHỦ)
     ====================================================================== -->
-    <!-- MODAL TẠO SỰ KIỆN MỚI (CÓ UPLOAD BANNER / POSTER TỰ NÉN 640PX) -->
-	<div id="createEventModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-		<div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-gray-200 animate-view">
-			<div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
-				<h3 class="text-base font-extrabold text-gray-900">Tạo Sự Kiện / Giải Đấu Mới (BTC)</h3>
-				<button type="button" onclick="closeModal('createEventModal')" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 font-bold">✕</button>
-			</div>
+    <div id="createEventModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-gray-200 animate-view">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-slate-50/70">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-td">Ban Chuyên Môn Tam Điệp</span>
+                    <h3 class="text-base font-extrabold text-gray-900">Tạo Sự Kiện / Giải Đấu Mới (BTC)</h3>
+                </div>
+                <button type="button" onclick="closeModal('createEventModal')" class="w-8 h-8 rounded-full hover:bg-gray-200 text-gray-500 font-bold">✕</button>
+            </div>
 
-			<form onsubmit="submitCreateEvent(event)" class="p-6 overflow-y-auto space-y-3.5 flex-1">
-				<!-- PHẦN UPLOAD BANNER / POSTER MỚI BỔ SUNG -->
-				<div>
-					<label class="block text-xs font-bold text-gray-700 mb-1.5">Ảnh banner / poster giải đấu</label>
-					<div class="rounded-2xl border-2 border-dashed border-gray-200 hover:border-td p-3 bg-gray-50/70 transition">
-						<div id="evBannerPreviewWrap" class="hidden mb-2.5 relative rounded-xl overflow-hidden h-36 bg-gray-100">
-							<img id="evBannerPreviewImg" src="" alt="Banner sự kiện" class="w-full h-full object-cover">
-							<button type="button" onclick="clearEventBannerPreview()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold">Xóa ảnh</button>
-						</div>
-						<label class="cursor-pointer flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white border border-gray-200 hover:border-td text-xs font-extrabold text-gray-700 transition">
-							<i data-lucide="image-plus" class="w-4 h-4 text-td"></i>
-							<span>Chọn ảnh giải đấu từ máy / điện thoại</span>
-							<input type="file" id="evBannerInput" accept="image/*" onchange="previewEventBanner(event)" class="hidden">
-						</label>
-						<div class="text-[11px] text-gray-400 mt-1.5 text-center">Tự nén ảnh ngang tối đa 640px, chất lượng 0.65</div>
-					</div>
-				</div>
+            <form onsubmit="submitCreateEvent(event)" class="p-6 overflow-y-auto space-y-3.5 flex-1">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Ảnh banner / poster giải đấu</label>
+                    <div class="rounded-2xl border-2 border-dashed border-gray-200 hover:border-td p-3 bg-gray-50/70 transition">
+                        <div id="evBannerPreviewWrap" class="hidden mb-2.5 relative rounded-xl overflow-hidden bg-teal-950 aspect-[16/10] max-h-44 mx-auto flex items-center justify-center">
+                            <img id="evBannerPreviewImg" src="" alt="Banner sự kiện" class="w-full h-full object-contain">
+                            <button type="button" onclick="clearEventBannerPreview()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold">Xóa ảnh</button>
+                        </div>
+                        <label class="cursor-pointer flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white border border-gray-200 hover:border-td text-xs font-extrabold text-gray-700 transition">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-td"></i>
+                            <span>Chọn ảnh giải đấu từ máy / điện thoại</span>
+                            <input type="file" id="evBannerInput" accept="image/*" onchange="previewEventBanner(event)" class="hidden">
+                        </label>
+                        <div class="text-[11px] text-gray-400 mt-1.5 text-center">Giữ trọn tỷ lệ gốc, tối ưu độ nét tối đa 960px</div>
+                    </div>
+                </div>
 
-				<div>
-					<label class="block text-xs font-bold text-gray-700 mb-1">Tên giải đấu / Sự kiện *</label>
-					<input id="evTitleInput" type="text" required placeholder="VD: Giải Pickleball Tam Điệp Mở Rộng" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-td">
-				</div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Tên giải đấu / Sự kiện *</label>
+                    <input id="evTitleInput" type="text" required placeholder="VD: Giải Pickleball Tam Điệp Mở Rộng Lần I" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-td">
+                </div>
 
-				<div class="grid grid-cols-2 gap-3">
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Ngày tổ chức *</label>
-						<input id="evDateInput" type="text" required value="06/12/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-					</div>
-					<div>
-						<label class="block text-xs font-bold text-gray-700 mb-1">Thể thức / Nội dung thi đấu</label>
-						<input id="evFormatInput" type="text" value="Đôi nam 5.6, Đôi hỗn hợp 5.8" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-					</div>
-				</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Ngày & Giờ tổ chức *</label>
+                        <input id="evDateInput" type="text" required value="07:30 • Chủ Nhật, 06/12/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Nội dung thi đấu *</label>
+                        <input id="evFormatInput" type="text" required value="Đôi nam 5.6, Đôi hỗn hợp 5.8" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                </div>
 
-				<div>
-					<label class="block text-xs font-bold text-gray-700 mb-1">Địa điểm cụm sân *</label>
-					<input id="evLocationInput" type="text" required value="Trung Tâm Pickleball Tam Điệp - 301 Quang Trung" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
-				</div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Địa điểm cụm sân *</label>
+                    <input id="evLocationInput" type="text" required value="Trung Tâm Pickleball Tam Điệp - 301 Quang Trung" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                </div>
 
-				<div class="flex justify-end gap-2 pt-2">
-					<button type="button" onclick="closeModal('createEventModal')" class="px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Hủy</button>
-					<button type="submit" class="px-5 py-2 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold">Đăng sự kiện</button>
-				</div>
-			</form>
-		</div>
-	</div>
+                <!-- KHỐI THÔNG TIN ĐIỀU HÀNH & LIÊN KẾT HIỂN THỊ TRỰC TIẾP TRÊN BANNER -->
+                <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-3">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-td-dark flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-td"></i>
+                        <span>Thông tin nổi bật & Liên kết hiển thị trên Banner</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Lệ phí & Cơ cấu giải thưởng</label>
+                        <input id="evPrizeInput" type="text" placeholder="VD: Lệ phí 300k/VĐV • Giải Nhất: Cúp + 3.000.000đ" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-blue-700 mb-1">💬 Link Nhóm Zalo giải đấu</label>
+                            <input id="evZaloLinkInput" type="url" placeholder="https://zalo.me/g/..." class="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-td-dark mb-1">📱 Link Ứng dụng đăng ký / điều hành *</label>
+                            <input id="evAppLinkInput" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-teal-200 bg-white text-sm focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Ghi chú & Quy định bổ sung</label>
+                        <textarea id="evDescInput" rows="2" placeholder="VD: Bóng thi đấu chuẩn • Tiệc Gala trao giải sau chung kết • Chốt danh sách trước 2 ngày..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:border-td"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('createEventModal')" class="px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold shadow-sm">Đăng sự kiện lên Banner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL CHỈNH SỬA SỰ KIỆN (CHỈ BTC - HIỂN THỊ TRÊN BANNER)
+    ====================================================================== -->
+    <div id="editEventModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-gray-200 animate-view">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-slate-50/70">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-td">Ban Chuyên Môn Tam Điệp</span>
+                    <h3 class="text-base font-extrabold text-gray-900">Chỉnh Sửa Thông Tin Sự Kiện</h3>
+                </div>
+                <button type="button" onclick="closeModal('editEventModal')" class="w-8 h-8 rounded-full hover:bg-gray-200 text-gray-500 font-bold">✕</button>
+            </div>
+
+            <form onsubmit="submitEditEvent(event)" class="p-6 overflow-y-auto space-y-3.5 flex-1">
+                <input type="hidden" id="editEvIdInput">
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Ảnh banner / poster giải đấu</label>
+                    <div class="rounded-2xl border-2 border-dashed border-gray-200 hover:border-td p-3 bg-gray-50/70 transition">
+                        <div id="editEvBannerPreviewWrap" class="hidden mb-2.5 relative rounded-xl overflow-hidden bg-teal-950 aspect-[16/10] max-h-44 mx-auto flex items-center justify-center">
+                            <img id="editEvBannerPreviewImg" src="" alt="Banner sự kiện" class="w-full h-full object-contain">
+                            <button type="button" onclick="clearEditEventBannerPreview()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold">Xóa ảnh</button>
+                        </div>
+                        <label class="cursor-pointer flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white border border-gray-200 hover:border-td text-xs font-extrabold text-gray-700 transition">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-td"></i>
+                            <span>Thay ảnh giải đấu từ máy / điện thoại</span>
+                            <input type="file" id="editEvBannerInput" accept="image/*" onchange="previewEditEventBanner(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Tên giải đấu / Sự kiện *</label>
+                    <input id="editEvTitleInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-td">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Ngày & Giờ tổ chức *</label>
+                        <input id="editEvDateInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Trạng thái sự kiện</label>
+                        <select id="editEvStatusInput" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-bold bg-white focus:outline-none focus:border-td">
+                            <option value="Đang mở đăng ký">Đang mở đăng ký</option>
+                            <option value="Sắp diễn ra">Sắp diễn ra</option>
+                            <option value="Đang thi đấu">Đang thi đấu</option>
+                            <option value="Đã hoàn thành">Đã hoàn thành</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Nội dung thi đấu *</label>
+                    <input id="editEvFormatInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Địa điểm cụm sân *</label>
+                    <input id="editEvLocationInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                </div>
+
+                <!-- KHỐI THÔNG TIN ĐIỀU HÀNH & LIÊN KẾT HIỂN THỊ TRỰC TIẾP TRÊN BANNER -->
+                <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-3">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-td-dark flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-td"></i>
+                        <span>Thông tin nổi bật & Liên kết hiển thị trên Banner</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Lệ phí & Cơ cấu giải thưởng</label>
+                        <input id="editEvPrizeInput" type="text" placeholder="VD: Lệ phí 300k/VĐV • Giải Nhất: Cúp + 3.000.000đ" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-blue-700 mb-1">💬 Link Nhóm Zalo giải đấu</label>
+                            <input id="editEvZaloLinkInput" type="url" placeholder="https://zalo.me/g/..." class="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-td-dark mb-1">📱 Link Ứng dụng đăng ký / điều hành *</label>
+                            <input id="editEvAppLinkInput" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-teal-200 bg-white text-sm focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Ghi chú & Quy định bổ sung</label>
+                        <textarea id="editEvDescInput" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:border-td"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('editEventModal')" class="px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold shadow-sm">Lưu cập nhật sự kiện</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL SỬA THÔNG TIN VĐV (DÀNH CHO BTC)
+    ====================================================================== -->
+    <div id="editPlayerModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-gray-200 animate-view">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-slate-50/70">
+                <div>
+                    <span id="editPlayerCodeBadge" class="text-[11px] font-black uppercase tracking-wider text-td">TD-000</span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-gray-900">Chỉnh Sửa Hồ Sơ Vận Động Viên (BTC)</h3>
+                </div>
+                <button type="button" onclick="closeModal('editPlayerModal')" class="w-8 h-8 rounded-full hover:bg-gray-200 text-gray-500 font-bold">✕</button>
+            </div>
+
+            <form onsubmit="submitEditPlayer(event)" class="p-6 overflow-y-auto space-y-4 flex-1">
+                <input type="hidden" id="editPlayerId">
+
+                <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-gray-50 border border-gray-200/80">
+                    <div class="w-16 h-16 rounded-full bg-teal-100 text-td-dark font-black text-lg flex items-center justify-center shrink-0 overflow-hidden border-2 border-white shadow-sm">
+                        <img id="editAvatarImg" src="" alt="Avatar" class="hidden w-full h-full object-cover">
+                        <span id="editAvatarInitials">VĐV</span>
+                    </div>
+                    <div class="flex-1 space-y-1.5">
+                        <div class="text-xs font-extrabold text-gray-800">Ảnh đại diện VĐV (tự nén vuông 120×120)</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="cursor-pointer px-3 py-1.5 rounded-full bg-white border border-gray-300 hover:border-td text-xs font-bold text-gray-700 transition">
+                                <span>Chọn ảnh mới</span>
+                                <input type="file" id="editAvatarInput" accept="image/*" onchange="previewEditAvatar(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="clearEditAvatar()" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Xóa ảnh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Họ và tên VĐV *</label>
+                        <input id="editNameInput" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-td">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Số điện thoại / Zalo *</label>
+                        <input id="editPhoneInput" type="tel" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Giới tính</label>
+                        <select id="editGenderInput" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold bg-white focus:outline-none focus:border-td">
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Năm sinh</label>
+                        <input id="editBirthYearInput" type="number" min="1940" max="2020" placeholder="VD: 1992" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">CLB / Cụm sân sinh hoạt</label>
+                        <input id="editClubInput" type="text" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/80 space-y-3.5">
+                    <div class="text-xs font-black uppercase tracking-wider text-td-dark">Điểm Trình & Trạng Thái Xác Thực</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Điểm gốc tham chiếu</label>
+                            <input id="editRefScoreInput" type="number" step="0.01" min="1.50" max="6.50" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nguồn đối chiếu</label>
+                            <select id="editRefSourceInput" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold focus:outline-none focus:border-td">
+                                <option value="Chưa có">Chưa có</option>
+                                <option value="PVNA">PVNA</option>
+                                <option value="VNB">VNB</option>
+                                <option value="DUPR">DUPR</option>
+                                <option value="SportConnect">SportConnect</option>
+                                <option value="Test sân trực tiếp">Test sân trực tiếp</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Điểm trình Tam Điệp *</label>
+                            <input id="editScoreInput" type="number" step="0.01" min="1.50" max="6.50" required class="w-full px-3 py-2 rounded-xl border-2 border-td bg-white text-sm font-black text-td-dark focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Trạng thái duyệt / xác thực</label>
+                            <select id="editStatusInput" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold focus:outline-none focus:border-td">
+                                <option value="approved">Đã duyệt / Lên BXH (approved)</option>
+                                <option value="pending">Chờ duyệt (pending)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Kinh nghiệm thi đấu</label>
+                            <input id="editExpInput" type="text" placeholder="VD: 1 - 2 năm, giải phong trào..." class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Ghi chú hồ sơ VĐV</label>
+                        <textarea id="editNoteInput" rows="2" placeholder="Ghi chú thêm về lối đánh, thành tích..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-td"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-td-dark mb-1">Lý do điều chỉnh điểm (tự động lưu lịch sử nếu điểm trình đổi)</label>
+                        <input id="editHistoryReasonInput" type="text" placeholder="VD: Cập nhật sau giải Tam Điệp Mở Rộng / Test trình định kỳ" class="w-full px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50/30 text-sm focus:outline-none focus:border-td">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('editPlayerModal')" class="px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-full bg-td hover:bg-td-dark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- =====================================================================
          MODAL XÁC NHẬN XÓA TOÀN BỘ VĐV (CHỈ BTC - GIỮ NGUYÊN SỰ KIỆN)
@@ -1091,10 +1395,10 @@
 
         let btcUnlocked = BTC_MODE_BY_CODE || new URLSearchParams(window.location.search).get('btc') === '1997';
         let pendingAvatarBase64 = '';
-		let currentEventPageId = '';
-		let pendingEventBannerBase64 = '';
-		let editingPlayerAvatarBase64 = '';
-		let currentDetailPlayerId = '';
+        let currentEventPageId = '';
+        let pendingEventBannerBase64 = '';
+        let editingEventBannerBase64 = '';
+        let editingPlayerAvatarBase64 = '';
 
         let db = null;
         let rtdb = null;
@@ -1103,6 +1407,7 @@
         let wipePlayersInProgress = false;
         const pendingSyncIds = new Set();
         const deletedPlayerIds = new Set();
+        const deletedEventIds = new Set();
 
         function isBtcMode() {
             return Boolean(btcUnlocked);
@@ -1138,50 +1443,87 @@
             return obj === undefined ? '' : obj;
         }
 
-        function compressImageDataUrl(dataUrl, maxWidth = 640, quality = 0.65) {
-			return new Promise((resolve) => {
-				if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
-					return resolve('');
-				}
-				const img = new Image();
-				img.onload = () => {
-					try {
-						const natW = img.width || 1;
-						const natH = img.height || 1;
-						const scale = natW > maxWidth ? (maxWidth / natW) : 1;
-						const targetW = Math.max(1, Math.round(natW * scale));
-						const targetH = Math.max(1, Math.round(natH * scale));
+        function normalizeSafeUrl(rawUrl) {
+            const val = String(rawUrl || '').trim();
+            if (!val) return '';
+            if (/^https?:\/\//i.test(val)) return val;
+            if (/^[\w.-]+\.[a-z]{2,}/i.test(val)) return 'https://' + val;
+            return '';
+        }
 
-						const canvas = document.createElement('canvas');
-						canvas.width = targetW;
-						canvas.height = targetH;
-						const ctx = canvas.getContext('2d');
-						ctx.drawImage(img, 0, 0, targetW, targetH);
+        function compressImageDataUrl(dataUrl, maxWidth = 960, quality = 0.80) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+                    return resolve('');
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const natW = img.width || 1;
+                        const natH = img.height || 1;
+                        const scale = natW > maxWidth ? (maxWidth / natW) : 1;
+                        const targetW = Math.max(1, Math.round(natW * scale));
+                        const targetH = Math.max(1, Math.round(natH * scale));
 
-						resolve(canvas.toDataURL('image/jpeg', quality));
-					} catch (err) {
-						resolve(dataUrl);
-					}
-				};
-				img.onerror = () => resolve(dataUrl);
-				img.src = dataUrl;
-			});
-		}
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, targetW, targetH);
 
-		async function previewEventBanner(event) {
-			const file = event.target.files?.[0];
-			if (!file) return;
-			const reader = new FileReader();
-			reader.onload = async (e) => {
-				// Nén ảnh ngang tối đa 640px, chất lượng JPEG 0.65
-				pendingEventBannerBase64 = await compressImageDataUrl(e.target.result, 640, 0.65);
-				if (pendingEventBannerBase64) {
-					document.getElementById('evBannerPreviewImg').src = pendingEventBannerBase64;
-					document.getElementById('evBannerPreviewWrap').classList.remove('hidden');
-				}
-			};
-			reader.readAsDataURL(file);
-		}
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch (err) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        function compressAvatarSquare(dataUrl, size = 120, quality = 0.65) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+                    return resolve('');
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const natW = img.width || 1;
+                        const natH = img.height || 1;
+                        const side = Math.min(natW, natH);
+                        const sx = Math.max(0, Math.floor((natW - side) / 2));
+                        const sy = Math.max(0, Math.floor((natH - side) / 2));
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch (err) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function previewEventBanner(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                pendingEventBannerBase64 = await compressImageDataUrl(e.target.result, 960, 0.80);
+                if (pendingEventBannerBase64) {
+                    document.getElementById('evBannerPreviewImg').src = pendingEventBannerBase64;
+                    document.getElementById('evBannerPreviewWrap').classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
 
         function getInitials(name) {
             const parts = (name || 'TD').trim().split(/\s+/);
@@ -1196,6 +1538,52 @@
             }[m]));
         }
 
+        function parsePairRegistration(r) {
+            const vdv1Name = String(r?.name || '').trim();
+            const vdv1Score = r?.score !== undefined && r?.score !== null && r?.score !== ''
+                ? Number(Number(r.score).toFixed(2))
+                : null;
+
+            let vdv2Name = String(r?.partnerName || '').trim();
+            let vdv2Score = r?.partnerScore !== undefined && r?.partnerScore !== null && r?.partnerScore !== ''
+                ? Number(Number(r.partnerScore).toFixed(2))
+                : null;
+
+            const rawPartner = String(r?.partner || '').trim();
+            if (!vdv2Name && rawPartner && rawPartner !== 'Chưa khai báo partner' && rawPartner !== '—') {
+                const matchParen = rawPartner.match(/^(.+?)\s*[\(\[-]\s*(\d+(?:[.,]\d+)?)\s*[\)\]]?\s*$/);
+                if (matchParen) {
+                    vdv2Name = matchParen[1].trim();
+                    if (vdv2Score === null) {
+                        vdv2Score = Number(parseFloat(matchParen[2].replace(',', '.')).toFixed(2));
+                    }
+                } else {
+                    vdv2Name = rawPartner;
+                }
+            }
+
+            if (vdv2Name && vdv2Score === null && Array.isArray(appState?.players)) {
+                const matched = appState.players.find(
+                    p => String(p.name || '').trim().toLowerCase() === vdv2Name.toLowerCase()
+                );
+                if (matched && matched.tdScore) {
+                    vdv2Score = Number(Number(matched.tdScore).toFixed(2));
+                }
+            }
+
+            const totalScore = (vdv1Score !== null || vdv2Score !== null)
+                ? Number(((vdv1Score || 0) + (vdv2Score || 0)).toFixed(2))
+                : null;
+
+            return {
+                vdv1Name,
+                vdv1Score,
+                vdv2Name,
+                vdv2Score,
+                totalScore
+            };
+        }
+
         function updateActiveNav(sectionId) {
             const navHome = document.getElementById('navHome');
             const navRanking = document.getElementById('navRanking');
@@ -1208,7 +1596,9 @@
             navHome.className = sectionId === 'hero-top' ? activeCls : inactiveCls;
             navRanking.className = sectionId === 'section-ranking' ? activeCls : inactiveCls;
             navEvents.className = sectionId === 'section-events' ? activeCls : inactiveCls;
-            navPending.className = sectionId === 'section-pending-public' ? activeCls + ' inline-flex items-center gap-1.5' : inactiveCls + ' inline-flex items-center gap-1.5';
+            navPending.className = sectionId === 'section-pending-public'
+                ? activeCls + ' inline-flex items-center gap-1.5'
+                : inactiveCls + ' inline-flex items-center gap-1.5';
         }
 
         function goToHubSection(sectionId = 'hero-top') {
@@ -1226,7 +1616,7 @@
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     return;
                 }
-                const headerOffset = 76;
+                const headerOffset = 84;
                 const y = target.getBoundingClientRect().top + window.scrollY - headerOffset;
                 window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
             };
@@ -1294,7 +1684,7 @@
                     map.set(localItem.id, localItem);
                 }
             });
-            return Array.from(map.values());
+            return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
         }
 
         function setRealtimeBadge(state) {
@@ -1309,72 +1699,77 @@
             }
         }
 
-		function normalizePlayer(p) {
-			return {
-				...p,
-				avatar: typeof p?.avatar === 'string' ? p.avatar : '',
-				history: Array.isArray(p?.history) ? p.history : []
-			};
-		}
+        function normalizePlayer(p) {
+            const scoreVal = Number(p?.tdScore ?? p?.score ?? p?.refScore ?? 2.50);
+            const refScoreVal = Number(p?.refScore ?? scoreVal ?? 2.50);
+            return {
+                ...p,
+                tdScore: scoreVal,
+                score: scoreVal,
+                refScore: refScoreVal,
+                status: p?.status === 'Verified' ? 'approved' : (p?.status === 'Pending' ? 'pending' : (p?.status || 'pending')),
+                exp: p?.exp || p?.experience || '',
+                note: p?.note || p?.notes || '',
+                avatar: typeof p?.avatar === 'string' ? p.avatar : '',
+                history: Array.isArray(p?.history) ? p.history : []
+            };
+        }
 
-		function normalizeEvent(ev) {
-			const regs = Array.isArray(ev?.registrations) ? ev.registrations : [];
-			return {
-				...ev,
-				id: ev?.id || ('ev_' + Date.now()),
-				title: ev?.title || 'Giải đấu Tam Điệp',
-				date: ev?.date || '',
-				format: ev?.format || 'Thi đấu tự do',
-				location: ev?.location || 'Tam Điệp, Ninh Bình',
-				status: ev?.status || 'Đang mở đăng ký',
-				banner: typeof ev?.banner === 'string' ? ev.banner : '',
-				registrations: regs,
-				registeredCount: regs.length,
-				updatedAt: Number(ev?.updatedAt || 0)
-			};
-		}
+        function normalizeEvent(ev) {
+            const regs = Array.isArray(ev?.registrations) ? ev.registrations : [];
+            return {
+                ...ev,
+                id: ev?.id || ('ev_' + Date.now()),
+                title: ev?.title || 'Giải đấu Tam Điệp',
+                date: ev?.date || '',
+                format: ev?.format || 'Thi đấu tự do',
+                location: ev?.location || 'Tam Điệp, Ninh Bình',
+                prizeInfo: ev?.prizeInfo || '',
+                zaloLink: normalizeSafeUrl(ev?.zaloLink),
+                appLink: normalizeSafeUrl(ev?.appLink),
+                description: ev?.description || '',
+                status: ev?.status || 'Đang mở đăng ký',
+                banner: typeof ev?.banner === 'string' ? ev.banner : '',
+                registrations: regs,
+                registeredCount: regs.length,
+                updatedAt: Number(ev?.updatedAt || 0)
+            };
+        }
 
-		function mergePlayerRecord(remoteP, localP) {
-			const base = normalizePlayer(remoteP || localP || {});
-			const localAvatar = typeof localP?.avatar === 'string' ? localP.avatar : '';
-			const remoteAvatar = typeof remoteP?.avatar === 'string' ? remoteP.avatar : '';
-			return {
-				...base,
-				avatar: remoteAvatar || localAvatar || ''
-			};
-		}
+        function mergeEventRecord(remoteEv, localEv) {
+            const base = normalizeEvent(remoteEv || localEv || {});
+            const localRegs = Array.isArray(localEv?.registrations) ? localEv.registrations : [];
+            const remoteRegs = Array.isArray(remoteEv?.registrations) ? remoteEv.registrations : [];
 
-		function mergeEventRecord(remoteEv, localEv) {
-			const base = normalizeEvent(remoteEv || localEv || {});
-			const localRegs = Array.isArray(localEv?.registrations) ? localEv.registrations : [];
-			const remoteRegs = Array.isArray(remoteEv?.registrations) ? remoteEv.registrations : [];
+            const regMap = new Map();
+            remoteRegs.forEach((r) => {
+                if (r && r.id) regMap.set(r.id, r);
+            });
+            localRegs.forEach((r) => {
+                if (!r || !r.id) return;
+                if (
+                    pendingSyncIds.has(base.id) ||
+                    (localEv?.updatedAt || 0) >= (remoteEv?.updatedAt || 0) ||
+                    !regMap.has(r.id)
+                ) {
+                    regMap.set(r.id, r);
+                }
+            });
 
-			const regMap = new Map();
-			remoteRegs.forEach((r) => {
-				if (r && r.id) regMap.set(r.id, r);
-			});
-			localRegs.forEach((r) => {
-				if (!r || !r.id) return;
-				if ((typeof pendingSyncIds !== 'undefined' && pendingSyncIds.has(base.id)) ||
-					(localEv?.updatedAt || 0) >= (remoteEv?.updatedAt || 0) ||
-					!regMap.has(r.id)) {
-					regMap.set(r.id, r);
-				}
-			});
+            const mergedRegs = Array.from(regMap.values());
+            const banner = (localEv?.updatedAt || 0) > (remoteEv?.updatedAt || 0)
+                ? (localEv?.banner || remoteEv?.banner || '')
+                : (remoteEv?.banner || localEv?.banner || '');
 
-			const mergedRegs = Array.from(regMap.values());
-			const banner = (localEv?.updatedAt || 0) > (remoteEv?.updatedAt || 0)
-				? (localEv?.banner || remoteEv?.banner || '')
-				: (remoteEv?.banner || localEv?.banner || '');
+            return {
+                ...base,
+                banner,
+                registrations: mergedRegs,
+                registeredCount: mergedRegs.length,
+                updatedAt: Math.max(Number(remoteEv?.updatedAt || 0), Number(localEv?.updatedAt || 0))
+            };
+        }
 
-			return {
-				...base,
-				banner,
-				registrations: mergedRegs,
-				registeredCount: mergedRegs.length,
-				updatedAt: Math.max(Number(remoteEv?.updatedAt || 0), Number(localEv?.updatedAt || 0))
-			};
-		}
         function ensureFirestoreReady() {
             if (firestoreReadyPromise) return firestoreReadyPromise;
             firestoreReadyPromise = new Promise((resolve) => {
@@ -1410,7 +1805,7 @@
                         rtdbOnValue(rtdbRef(rtdb, EVENTS_COL), (snap) => {
                             const val = snap.val();
                             const list = val && typeof val === 'object' ? Object.values(val) : [];
-                            appState.events = mergeRemoteRecords(list, appState.events, null);
+                            appState.events = mergeRemoteRecords(list, appState.events, deletedEventIds);
                             saveLocalState();
                             renderAll();
                         });
@@ -1435,7 +1830,7 @@
                     onSnapshot(collection(db, EVENTS_COL), (snap) => {
                         const evDocs = snap.docs.map(d => ({ ...d.data(), id: d.data().id || d.id }));
                         if (evDocs.length > 0 || !snap.metadata.fromCache) {
-                            appState.events = mergeRemoteRecords(evDocs, appState.events, null);
+                            appState.events = mergeRemoteRecords(evDocs, appState.events, deletedEventIds);
                             saveLocalState();
                             renderAll();
                         }
@@ -1455,28 +1850,33 @@
         }
 
         async function savePlayerToStore(player) {
-            player.updatedAt = Date.now();
+            const normalized = normalizePlayer(player);
+            normalized.updatedAt = Date.now();
+            const idx = appState.players.findIndex(x => x.id === normalized.id);
+            if (idx !== -1) appState.players[idx] = normalized;
+            else appState.players.push(normalized);
+
             setPlayersWipedFlag(false);
-            deletedPlayerIds.delete(player.id);
-            pendingSyncIds.add(player.id);
+            deletedPlayerIds.delete(normalized.id);
+            pendingSyncIds.add(normalized.id);
             saveLocalState();
 
             const ready = await ensureFirestoreReady();
             if (!ready || !useFirebase) {
-                pendingSyncIds.delete(player.id);
+                pendingSyncIds.delete(normalized.id);
                 return false;
             }
-            const cleanPlayer = sanitizeRecord(player);
+            const cleanPlayer = sanitizeRecord(normalized);
             try {
                 const tasks = [];
                 if (db) tasks.push(setDoc(doc(db, PLAYERS_COL, cleanPlayer.id), cleanPlayer, { merge: true }));
                 if (rtdb) tasks.push(rtdbSet(rtdbRef(rtdb, `${PLAYERS_COL}/${cleanPlayer.id}`), cleanPlayer));
                 await Promise.allSettled(tasks);
-                pendingSyncIds.delete(player.id);
+                pendingSyncIds.delete(normalized.id);
                 return true;
             } catch (err) {
                 console.error('Save player error:', err);
-                pendingSyncIds.delete(player.id);
+                pendingSyncIds.delete(normalized.id);
                 return false;
             }
         }
@@ -1498,41 +1898,65 @@
         }
 
         async function saveEventToStore(ev) {
-			const normalized = normalizeEvent(ev);
-			normalized.updatedAt = Date.now();
+            const normalized = normalizeEvent(ev);
+            normalized.updatedAt = Date.now();
 
-			const nextEvents = [...(appState.events || []).map(normalizeEvent)];
-			const idx = nextEvents.findIndex(x => x.id === normalized.id);
-			if (idx !== -1) {
-				nextEvents[idx] = {
-					...mergeEventRecord(normalized, nextEvents[idx]),
-					registrations: normalized.registrations,
-					registeredCount: normalized.registrations.length,
-					updatedAt: normalized.updatedAt
-				};
-			} else {
-				nextEvents.unshift(normalized);
-			}
+            const nextEvents = [...(appState.events || []).map(normalizeEvent)];
+            const idx = nextEvents.findIndex(x => x.id === normalized.id);
+            if (idx !== -1) {
+                nextEvents[idx] = {
+                    ...mergeEventRecord(normalized, nextEvents[idx]),
+                    registrations: normalized.registrations,
+                    registeredCount: normalized.registrations.length,
+                    updatedAt: normalized.updatedAt
+                };
+            } else {
+                nextEvents.unshift(normalized);
+            }
 
-			appState.events = nextEvents;
-			saveLocalState();
+            deletedEventIds.delete(normalized.id);
+            pendingSyncIds.add(normalized.id);
+            appState.events = nextEvents;
+            saveLocalState();
 
-			const ready = await ensureFirestoreReady();
-			if (!ready || !useFirebase) return false;
+            const ready = await ensureFirestoreReady();
+            if (!ready || !useFirebase) {
+                pendingSyncIds.delete(normalized.id);
+                return false;
+            }
 
-			const cleanEv = sanitizeRecord({
-				...normalized,
-				banner: normalized.banner && normalized.banner.length < 420000 ? normalized.banner : '',
-				registrations: normalized.registrations,
-				registeredCount: normalized.registrations.length
-			});
+            const cleanEv = sanitizeRecord({
+                ...normalized,
+                banner: normalized.banner && normalized.banner.length < 420000 ? normalized.banner : '',
+                registrations: normalized.registrations,
+                registeredCount: normalized.registrations.length
+            });
 
-			const tasks = [];
-			if (db) tasks.push(setDoc(doc(db, EVENTS_COL, cleanEv.id), cleanEv, { merge: true }));
-			if (rtdb) tasks.push(rtdbSet(rtdbRef(rtdb, `${EVENTS_COL}/${cleanEv.id}`), cleanEv));
-			await Promise.allSettled(tasks);
-			return true;
-		}
+            const tasks = [];
+            if (db) tasks.push(setDoc(doc(db, EVENTS_COL, cleanEv.id), cleanEv, { merge: true }));
+            if (rtdb) tasks.push(rtdbSet(rtdbRef(rtdb, `${EVENTS_COL}/${cleanEv.id}`), cleanEv));
+            await Promise.allSettled(tasks);
+            pendingSyncIds.delete(normalized.id);
+            return true;
+        }
+
+        async function deleteEventFromStore(eventId) {
+            deletedEventIds.add(eventId);
+            pendingSyncIds.delete(eventId);
+            appState.events = (appState.events || []).filter(ev => String(ev.id) !== String(eventId));
+            saveLocalState();
+
+            const ready = await ensureFirestoreReady();
+            if (!ready || !useFirebase) return;
+            try {
+                const tasks = [];
+                if (db) tasks.push(deleteDoc(doc(db, EVENTS_COL, eventId)));
+                if (rtdb) tasks.push(rtdbRemove(rtdbRef(rtdb, `${EVENTS_COL}/${eventId}`)));
+                await Promise.allSettled(tasks);
+            } catch (err) {
+                console.error('Delete event error:', err);
+            }
+        }
 
         function openWipePlayersModal() {
             if (!isBtcMode()) return;
@@ -1564,7 +1988,6 @@
             });
             setPlayersWipedFlag(true);
 
-            // Chỉ xóa dữ liệu VĐV, giữ nguyên danh sách sự kiện
             appState = {
                 players: [],
                 events: Array.isArray(appState.events) ? [...appState.events] : []
@@ -1602,29 +2025,28 @@
         }
 
         function navigateToPage(page) {
-			const hub = document.getElementById('page-hub');
-			const reg = document.getElementById('page-register');
-			const evReg = document.getElementById('page-event-register');
-			if (!hub || !reg || !evReg) return;
+            const hub = document.getElementById('page-hub');
+            const reg = document.getElementById('page-register');
+            const evReg = document.getElementById('page-event-register');
+            if (!hub || !reg || !evReg) return;
 
-			// Ẩn tất cả các trang trước
-			hub.classList.add('hidden');
-			reg.classList.add('hidden');
-			evReg.classList.add('hidden');
+            hub.classList.add('hidden');
+            reg.classList.add('hidden');
+            evReg.classList.add('hidden');
 
-			if (page === 'register') {
-				reg.classList.remove('hidden');
-				document.getElementById('nextPlayerCodePreview').innerText = 'Mã dự kiến: ' + getNextCode();
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-			} else if (page === 'event-register') {
-				evReg.classList.remove('hidden');
-				window.scrollTo({ top: 0, behavior: 'smooth' });
-			} else {
-				currentEventPageId = '';
-				hub.classList.remove('hidden');
-			}
-			lucide.createIcons();
-		}
+            if (page === 'register') {
+                reg.classList.remove('hidden');
+                document.getElementById('nextPlayerCodePreview').innerText = 'Mã dự kiến: ' + getNextCode();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (page === 'event-register') {
+                evReg.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                currentEventPageId = '';
+                hub.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
 
         function toggleMobileMenu() {
             document.getElementById('mobileMenuDrawer').classList.toggle('hidden');
@@ -1642,6 +2064,10 @@
             document.getElementById('section-committee').classList.toggle('hidden', !btc);
             document.getElementById('btnAddEventBtc').classList.toggle('hidden', !btc);
             document.getElementById('regAutoApproveBox').classList.toggle('hidden', !btc);
+            const btnExportExcel = document.getElementById('btnExportEventExcel');
+            if (btnExportExcel) {
+                btnExportExcel.classList.toggle('hidden', !btc);
+            }
         }
 
         function getNextCode() {
@@ -1723,9 +2149,12 @@
                 refUrl: document.getElementById('regRefUrl').value.trim(),
                 refScore,
                 tdScore: refScore,
+                score: refScore,
                 experience: document.getElementById('regExperience').value,
+                exp: document.getElementById('regExperience').value,
                 tryoutSlot: document.getElementById('regTryoutSlot').value,
                 notes: document.getElementById('regNotes').value.trim() || 'Hồ sơ đăng ký qua cổng Tam Điệp PickleHub.',
+                note: document.getElementById('regNotes').value.trim() || 'Hồ sơ đăng ký qua cổng Tam Điệp PickleHub.',
                 avatar: pendingAvatarBase64 || '',
                 status: autoApprove ? 'approved' : 'pending',
                 createdAt: new Date().toISOString(),
@@ -1814,7 +2243,7 @@
             document.getElementById('detailGenderYear').innerText = `${p.gender} • ${p.birthYear}`;
             document.getElementById('detailPhone').innerText = p.phone;
             document.getElementById('detailClub').innerText = p.club;
-            document.getElementById('detailNotes').innerText = `${p.experience || 'VĐV phong trào Tam Điệp'}${p.notes ? ' — ' + p.notes : ''}`;
+            document.getElementById('detailNotes').innerText = `${p.experience || p.exp || 'VĐV phong trào Tam Điệp'}${(p.notes || p.note) ? ' — ' + (p.notes || p.note) : ''}`;
 
             const timeline = document.getElementById('detailHistoryTimeline');
             const logs = [...(p.history || [])].reverse();
@@ -1822,7 +2251,9 @@
                 timeline.innerHTML = `<div class="p-4 rounded-2xl bg-gray-50 text-xs text-gray-400 text-center">Hồ sơ đang chờ duyệt hoặc chưa có lịch sử biến động điểm tại Tam Điệp.</div>`;
             } else {
                 timeline.innerHTML = logs.map(h => {
-                    const d = Number(h.delta || 0);
+                    const d = h.delta !== undefined
+                        ? Number(h.delta)
+                        : Number((parseFloat(h.change) || 0).toFixed(2));
                     const oldVal = h.oldScore !== undefined ? Number(h.oldScore).toFixed(2) : Number(p.refScore).toFixed(2);
                     const newVal = h.newScore !== undefined ? Number(h.newScore).toFixed(2) : Number(p.tdScore).toFixed(2);
                     const badge = d > 0
@@ -1835,7 +2266,7 @@
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2">
                                 <span class="text-[11px] font-bold text-gray-400">${escapeHtml(h.date)}</span>
-                                <span class="font-extrabold text-xs sm:text-sm text-gray-900">${escapeHtml(h.tournament)}</span>
+                                <span class="font-extrabold text-xs sm:text-sm text-gray-900">${escapeHtml(h.tournament || 'Cập nhật điểm trình')}</span>
                             </div>
                             <div class="text-xs text-gray-600">${escapeHtml(h.reason || 'Cập nhật điểm trình')} • <span class="text-gray-400">Duyệt: ${escapeHtml(h.reviewer || 'BTC Tam Điệp')}</span></div>
                         </div>
@@ -1891,6 +2322,7 @@
             const reason = document.getElementById('btcReasonInput').value.trim();
 
             p.tdScore = newScore;
+            p.score = newScore;
             if (!Array.isArray(p.history)) p.history = [];
             p.history.push({
                 id: 'h_' + Date.now(),
@@ -1951,6 +2383,7 @@
             const oldScore = Number(p.tdScore);
             const next = Number(Math.max(1.5, Math.min(6.5, oldScore + step)).toFixed(2));
             p.tdScore = next;
+            p.score = next;
             if (!Array.isArray(p.history)) p.history = [];
             p.history.push({
                 id: 'h_' + Date.now(),
@@ -1968,53 +2401,299 @@
         }
 
         function openCreateEventModal() {
-			if (!isBtcMode()) return;
-			pendingEventBannerBase64 = '';
-			const evBannerInput = document.getElementById('evBannerInput');
-			if (evBannerInput) evBannerInput.value = '';
-			clearEventBannerPreview();
-			openModal('createEventModal');
-		}
-		
-		function clearEventBannerPreview() {
-			pendingEventBannerBase64 = '';
-			const wrap = document.getElementById('evBannerPreviewWrap');
-			const img = document.getElementById('evBannerPreviewImg');
-			const input = document.getElementById('evBannerInput');
-			if (img) img.src = '';
-			if (wrap) wrap.classList.add('hidden');
-			if (input) input.value = '';
-		}
+            if (!isBtcMode()) return;
+            pendingEventBannerBase64 = '';
+            const evBannerInput = document.getElementById('evBannerInput');
+            if (evBannerInput) evBannerInput.value = '';
+            const prizeInput = document.getElementById('evPrizeInput');
+            const zaloInput = document.getElementById('evZaloLinkInput');
+            const appInput = document.getElementById('evAppLinkInput');
+            const descInput = document.getElementById('evDescInput');
+            if (prizeInput) prizeInput.value = '';
+            if (zaloInput) zaloInput.value = '';
+            if (appInput) appInput.value = '';
+            if (descInput) descInput.value = '';
+            clearEventBannerPreview();
+            openModal('createEventModal');
+        }
 
-		async function submitCreateEvent(e) {
-			e.preventDefault();
-			if (!isBtcMode()) return;
-			const newEv = normalizeEvent({
-				id: 'ev_' + Date.now(),
-				title: document.getElementById('evTitleInput').value.trim(),
-				date: document.getElementById('evDateInput').value.trim(),
-				format: document.getElementById('evFormatInput').value.trim(),
-				location: document.getElementById('evLocationInput').value.trim(),
-				banner: pendingEventBannerBase64 || '',
-				status: 'Đang mở đăng ký',
-				registeredCount: 0,
-				registrations: [],
-				updatedAt: Date.now()
-			});
-			pendingEventBannerBase64 = '';
-			closeModal('createEventModal');
-			await saveEventToStore(newEv);
-			renderAll();
-			showToast('📅 Đã đăng sự kiện mới!', 'success');
-		}
+        function clearEventBannerPreview() {
+            pendingEventBannerBase64 = '';
+            const wrap = document.getElementById('evBannerPreviewWrap');
+            const img = document.getElementById('evBannerPreviewImg');
+            const input = document.getElementById('evBannerInput');
+            if (img) img.src = '';
+            if (wrap) wrap.classList.add('hidden');
+            if (input) input.value = '';
+        }
 
-        async function registerForEvent(eventId) {
-            const ev = appState.events.find(x => x.id === eventId);
-            if (!ev) return;
-            ev.registeredCount = (ev.registeredCount || 0) + 1;
-            renderEvents();
-            showToast(`🎾 Đã ghi nhận đăng ký tham gia "${ev.title}"!`, 'success');
-            await saveEventToStore(ev);
+        async function submitCreateEvent(e) {
+            e.preventDefault();
+            if (!isBtcMode()) return;
+            const newEv = normalizeEvent({
+                id: 'ev_' + Date.now(),
+                title: document.getElementById('evTitleInput').value.trim(),
+                date: document.getElementById('evDateInput').value.trim(),
+                format: document.getElementById('evFormatInput').value.trim(),
+                location: document.getElementById('evLocationInput').value.trim(),
+                prizeInfo: (document.getElementById('evPrizeInput')?.value || '').trim(),
+                zaloLink: (document.getElementById('evZaloLinkInput')?.value || '').trim(),
+                appLink: (document.getElementById('evAppLinkInput')?.value || '').trim(),
+                description: (document.getElementById('evDescInput')?.value || '').trim(),
+                banner: pendingEventBannerBase64 || '',
+                status: 'Đang mở đăng ký',
+                registeredCount: 0,
+                registrations: [],
+                updatedAt: Date.now()
+            });
+            pendingEventBannerBase64 = '';
+            closeModal('createEventModal');
+            await saveEventToStore(newEv);
+            renderAll();
+            goToHubSection('hero-top');
+            showToast('📅 Đã đăng sự kiện mới lên Banner trang chủ!', 'success');
+        }
+
+        function openEditEventModal(eventId) {
+            if (!isBtcMode()) {
+                showToast('🔒 Vui lòng bật chế độ BTC để chỉnh sửa sự kiện.', 'warning');
+                return;
+            }
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
+            if (!rawEv) return;
+            const ev = normalizeEvent(rawEv);
+
+            document.getElementById('editEvIdInput').value = ev.id;
+            document.getElementById('editEvTitleInput').value = ev.title || '';
+            document.getElementById('editEvDateInput').value = ev.date || '';
+            document.getElementById('editEvStatusInput').value = ev.status || 'Đang mở đăng ký';
+            document.getElementById('editEvFormatInput').value = ev.format || '';
+            document.getElementById('editEvLocationInput').value = ev.location || '';
+            document.getElementById('editEvPrizeInput').value = ev.prizeInfo || '';
+            document.getElementById('editEvZaloLinkInput').value = ev.zaloLink || '';
+            document.getElementById('editEvAppLinkInput').value = ev.appLink || '';
+            document.getElementById('editEvDescInput').value = ev.description || '';
+
+            editingEventBannerBase64 = ev.banner || '';
+            const fileInput = document.getElementById('editEvBannerInput');
+            if (fileInput) fileInput.value = '';
+            syncEditEventBannerPreview(editingEventBannerBase64);
+
+            openModal('editEventModal');
+        }
+
+        function syncEditEventBannerPreview(bannerUrl) {
+            const wrap = document.getElementById('editEvBannerPreviewWrap');
+            const img = document.getElementById('editEvBannerPreviewImg');
+            if (bannerUrl && img && wrap) {
+                img.src = bannerUrl;
+                wrap.classList.remove('hidden');
+            } else if (img && wrap) {
+                img.src = '';
+                wrap.classList.add('hidden');
+            }
+        }
+
+        async function previewEditEventBanner(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                editingEventBannerBase64 = await compressImageDataUrl(e.target.result, 960, 0.80);
+                syncEditEventBannerPreview(editingEventBannerBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearEditEventBannerPreview() {
+            editingEventBannerBase64 = '';
+            const fileInput = document.getElementById('editEvBannerInput');
+            if (fileInput) fileInput.value = '';
+            syncEditEventBannerPreview('');
+        }
+
+        async function submitEditEvent(e) {
+            e.preventDefault();
+            if (!isBtcMode()) return;
+
+            const eventId = document.getElementById('editEvIdInput').value;
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
+            if (!rawEv) return;
+
+            const oldEv = normalizeEvent(rawEv);
+            const updatedEv = normalizeEvent({
+                ...oldEv,
+                title: document.getElementById('editEvTitleInput').value.trim(),
+                date: document.getElementById('editEvDateInput').value.trim(),
+                status: document.getElementById('editEvStatusInput').value,
+                format: document.getElementById('editEvFormatInput').value.trim(),
+                location: document.getElementById('editEvLocationInput').value.trim(),
+                prizeInfo: document.getElementById('editEvPrizeInput').value.trim(),
+                zaloLink: document.getElementById('editEvZaloLinkInput').value.trim(),
+                appLink: document.getElementById('editEvAppLinkInput').value.trim(),
+                description: document.getElementById('editEvDescInput').value.trim(),
+                banner: editingEventBannerBase64,
+                registrations: oldEv.registrations,
+                registeredCount: oldEv.registrations.length,
+                updatedAt: Date.now()
+            });
+
+            closeModal('editEventModal');
+            await saveEventToStore(updatedEv);
+            renderAll();
+            showToast(`✅ Đã cập nhật sự kiện "${updatedEv.title}"!`, 'success');
+        }
+
+        async function deleteEventBtc(eventId) {
+            if (!isBtcMode()) return;
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
+            if (!rawEv) return;
+
+            const ev = normalizeEvent(rawEv);
+            const regWarning = ev.registrations.length > 0
+                ? `\n(Lưu ý: Giải đấu này đang có ${ev.registrations.length} cặp/VĐV đã đăng ký)`
+                : '';
+            const ok = window.confirm(`Bạn có chắc chắn muốn XÓA sự kiện "${ev.title}" không?${regWarning}`);
+            if (!ok) return;
+
+            await deleteEventFromStore(ev.id);
+            if (String(currentEventPageId) === String(ev.id)) {
+                goToHubSection('section-events');
+            }
+            renderAll();
+            showToast(`🗑️ Đã xóa sự kiện "${ev.title}".`, 'info');
+        }
+
+        function renderEventQuickLinksHtml(ev, compact = false) {
+            const hasZalo = Boolean(ev.zaloLink);
+            if (!hasZalo) return '';
+
+            const padCls = compact ? 'px-3 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs';
+            return `
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <a href="${escapeHtml(ev.zaloLink)}" target="_blank" rel="noopener noreferrer" class="${padCls} rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-extrabold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        <span>Nhóm Zalo giải đấu</span>
+                        <i data-lucide="external-link" class="w-3 h-3 opacity-75"></i>
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderHeroFeaturedEvent() {
+            const container = document.getElementById('heroFeaturedEventContainer');
+            if (!container) return;
+
+            const events = (appState.events || []).map(normalizeEvent);
+            const activeEvents = events.filter(ev => ev.status !== 'Đã hoàn thành');
+            const featured = activeEvents[0] || events[0];
+
+            if (!featured) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const regCount = featured.registrations.length;
+            const isDone = featured.status === 'Đã hoàn thành';
+            const btc = isBtcMode();
+            const hasAppLink = Boolean(featured.appLink);
+
+            const btcFeaturedBtns = btc
+                ? `<div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openEditEventModal('${escapeHtml(featured.id)}')" class="px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold inline-flex items-center gap-1 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Sửa</span>
+                    </button>
+                    <button type="button" onclick="deleteEventBtc('${escapeHtml(featured.id)}')" class="px-3.5 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold inline-flex items-center gap-1 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Xóa</span>
+                    </button>
+                </div>`
+                : '';
+
+            const registerCtaHtml = isDone
+                ? `<span class="px-4 py-2 rounded-full bg-gray-100 text-gray-500 text-xs font-bold">Giải đã kết thúc</span>`
+                : (hasAppLink
+                    ? `<a href="${escapeHtml(featured.appLink)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Đăng ký tham gia</span>
+                    </a>`
+                    : `<button type="button" onclick="openEventRegisterPage('${escapeHtml(featured.id)}', true)" class="px-5 py-2.5 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Đăng ký tham gia</span>
+                    </button>`);
+
+            container.innerHTML = `
+                <div class="rounded-3xl bg-white text-gray-900 shadow-2xl border-2 border-amber-300/95 overflow-hidden text-left grid grid-cols-1 md:grid-cols-12 items-stretch">
+                    <div class="md:col-span-5 bg-gradient-to-br from-[#0D5C57] via-[#115E59] to-[#0F766E] relative flex items-center justify-center overflow-hidden aspect-[16/10] md:aspect-auto md:min-h-[260px]">
+                        ${featured.banner
+                            ? `<img src="${featured.banner}" alt="${escapeHtml(featured.title)}" class="w-full h-full object-contain object-center block">`
+                            : `<div class="p-6 text-center text-teal-100 space-y-2">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 mx-auto flex items-center justify-center">
+                                    <i data-lucide="trophy" class="w-6 h-6 text-amber-300"></i>
+                                </div>
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Tam Điệp PickleHub</div>
+                                <div class="text-sm font-bold">${escapeHtml(featured.title)}</div>
+                            </div>`
+                        }
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#FF6B35] text-white shadow">
+                            🔥 Giải đấu mới nhất
+                        </span>
+                    </div>
+
+                    <div class="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-3 py-0.5 rounded-full text-xs font-extrabold ${isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark'}">
+                                    ${escapeHtml(featured.status)}
+                                </span>
+                                <span class="text-xs font-extrabold text-td-dark">📅 ${escapeHtml(featured.date)}</span>
+                            </div>
+
+                            <h3 class="text-lg sm:text-2xl font-black text-gray-900 leading-snug">
+                                ${escapeHtml(featured.title)}
+                            </h3>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
+                                <div class="flex items-start gap-1.5">
+                                    <span class="shrink-0">📍</span>
+                                    <span><strong>Địa điểm:</strong> ${escapeHtml(featured.location)}</span>
+                                </div>
+                                <div class="flex items-start gap-1.5">
+                                    <span class="shrink-0">🎾</span>
+                                    <span><strong>Nội dung:</strong> ${escapeHtml(featured.format)}</span>
+                                </div>
+                                ${featured.prizeInfo ? `
+                                <div class="sm:col-span-2 flex items-start gap-1.5 px-3 py-2 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-950 font-bold">
+                                    <span class="shrink-0">🏆</span>
+                                    <span>${escapeHtml(featured.prizeInfo)}</span>
+                                </div>` : ''}
+                            </div>
+
+                            ${renderEventQuickLinksHtml(featured, false)}
+
+                            ${featured.description
+                                ? `<p class="text-xs text-gray-600 bg-slate-50 border border-slate-200/80 rounded-2xl px-3.5 py-2 leading-relaxed">${escapeHtml(featured.description)}</p>`
+                                : ''
+                            }
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center ${hasAppLink ? 'justify-end' : 'justify-between'} gap-3">
+                            ${hasAppLink
+                                ? ''
+                                : `<button type="button" onclick="openEventRegisterPage('${escapeHtml(featured.id)}', false)" class="text-xs font-extrabold text-td hover:underline">
+                                    👥 Đã đăng ký: ${regCount} cặp/VĐV (Xem danh sách →)
+                                </button>`
+                            }
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${btcFeaturedBtns}
+                                ${registerCtaHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         function renderRanking() {
@@ -2032,7 +2711,9 @@
                 const rank = idx + 1;
                 const netDiff = Number((p.tdScore - p.refScore).toFixed(2));
                 const lastLog = (p.history && p.history.length) ? p.history[p.history.length - 1] : null;
-                const lastDelta = lastLog ? Number(lastLog.delta) : 0;
+                const lastDelta = lastLog
+                    ? (lastLog.delta !== undefined ? Number(lastLog.delta) : Number((parseFloat(lastLog.change) || 0).toFixed(2)))
+                    : 0;
 
                 const cardStyleCls = rank === 1
                     ? 'rank-1-card'
@@ -2071,6 +2752,9 @@
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="openBtcScoreModal('${p.id}')" class="px-3.5 py-1.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold transition">
                                 Chấm điểm
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); openEditPlayerModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-extrabold transition">
+                                Sửa
                             </button>
                             <button type="button" onclick="deletePlayerBtc('${p.id}')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
                                 Xóa
@@ -2186,6 +2870,9 @@
                             <button type="button" onclick="approvePlayer('${p.id}')" class="px-3.5 py-1.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold transition">
                                 Duyệt
                             </button>
+                            <button type="button" onclick="event.stopPropagation(); openEditPlayerModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-extrabold transition">
+                                Sửa
+                            </button>
                             <button type="button" onclick="deletePlayerBtc('${p.id}')" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
                                 Xóa
                             </button>
@@ -2197,79 +2884,118 @@
         }
 
         function renderEvents() {
-			const events = appState.events || [];
-			if (!events.length) {
-				document.getElementById('eventsGridContainer').innerHTML =
-					`<div class="col-span-full py-10 text-center text-sm text-gray-400 bg-gray-50/70 rounded-3xl border border-dashed border-gray-200">Chưa có sự kiện nào được đăng.</div>`;
-				return;
-			}
+            renderHeroFeaturedEvent();
 
-			document.getElementById('eventsGridContainer').innerHTML = events.map((rawEv, idx) => {
-				const ev = normalizeEvent(rawEv);
-				const isDone = ev.status === 'Đã hoàn thành';
-				const isFeatured = idx === 0 && !isDone;
-				const statusCls = isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark';
-				const regs = ev.registrations;
-				const regCount = regs.length;
+            const events = appState.events || [];
+            if (!events.length) {
+                document.getElementById('eventsGridContainer').innerHTML =
+                    `<div class="col-span-full py-10 text-center text-sm text-gray-400 bg-gray-50/70 rounded-3xl border border-dashed border-gray-200">Chưa có sự kiện nào được đăng.</div>`;
+                return;
+            }
 
-				// Lấy tối đa 3 VĐV đăng ký gần nhất để hiển thị tóm tắt
-				const recentRegs = regs.slice(-3).reverse();
-				const previewNames = recentRegs.map(r => escapeHtml(r.name)).join(', ');
-				const regPreviewHtml = regCount > 0
-					? `<div class="mt-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-gray-700">
-						<div class="font-extrabold text-td-dark">👥 Đã đăng ký (${regCount} VĐV):</div>
-						<div class="text-gray-600 mt-0.5 truncate">${previewNames}${regCount > 3 ? ` và +${regCount - 3} VĐV khác` : ''}</div>
-					</div>`
-					: '';
+            const btc = isBtcMode();
 
-				return `
-				<div class="card-elevated rounded-3xl overflow-hidden flex flex-col justify-between ${isFeatured ? 'border-2 border-td bg-teal-50/20' : ''}">
-					${ev.banner ? `
-					<div class="w-full h-44 bg-gray-100 overflow-hidden border-b border-gray-100">
-						<img src="${ev.banner}" alt="${escapeHtml(ev.title)}" class="w-full h-full object-cover">
-					</div>` : ''}
+            document.getElementById('eventsGridContainer').innerHTML = events.map((rawEv, idx) => {
+                const ev = normalizeEvent(rawEv);
+                const isDone = ev.status === 'Đã hoàn thành';
+                const isFeatured = idx === 0 && !isDone;
+                const statusCls = isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark';
+                const regs = ev.registrations;
+                const regCount = regs.length;
+                const hasAppLink = Boolean(ev.appLink);
 
-					<div class="p-5 flex-1 flex flex-col justify-between gap-4">
-						<div class="space-y-2">
-							<div class="flex items-center justify-between gap-2">
-								<div class="flex items-center gap-1.5 flex-wrap">
-									<span class="px-3 py-0.5 rounded-full text-[11px] font-extrabold ${statusCls}">${escapeHtml(ev.status)}</span>
-									${isFeatured ? `<span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-[#FF6B35] text-white uppercase">Nổi bật</span>` : ''}
-								</div>
-								<span class="text-xs font-bold text-gray-500">${escapeHtml(ev.date)}</span>
-							</div>
-							<h4 class="text-base font-extrabold text-gray-900">${escapeHtml(ev.title)}</h4>
-							<div class="text-xs text-gray-600 space-y-1">
-								<div>📍 <strong>Địa điểm:</strong> ${escapeHtml(ev.location)}</div>
-								<div>🎾 <strong>Thể thức:</strong> ${escapeHtml(ev.format)}</div>
-							</div>
-							${regPreviewHtml}
-						</div>
+                const recentRegs = regs.slice(-3).reverse();
+                const previewNames = recentRegs.map(r => {
+                    const parsed = parsePairRegistration(r);
+                    return parsed.vdv2Name
+                        ? `${escapeHtml(parsed.vdv1Name)} & ${escapeHtml(parsed.vdv2Name)}`
+                        : escapeHtml(parsed.vdv1Name);
+                }).join(', ');
+                const regPreviewHtml = (!hasAppLink && regCount > 0)
+                    ? `<div class="mt-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-gray-700">
+                        <div class="font-extrabold text-td-dark">👥 Đã đăng ký (${regCount} cặp/VĐV):</div>
+                        <div class="text-gray-600 mt-0.5 truncate">${previewNames}${regCount > 3 ? ` và +${regCount - 3} cặp khác` : ''}</div>
+                    </div>`
+                    : '';
 
-						<div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-							<button type="button" onclick="openEventRegisterPage('${escapeHtml(ev.id)}', false)" class="text-xs font-extrabold text-td hover:underline">
-								Đã đăng kí (${regCount}) →
-							</button>
-							${isDone
-								? `<span class="text-xs font-bold text-gray-400">Đã kết thúc</span>`
-								: `<button type="button" onclick="openEventRegisterPage('${escapeHtml(ev.id)}', true)" class="px-4 py-1.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold transition">Đăng ký tham gia</button>`}
-						</div>
-					</div>
-				</div>`;
-			}).join('');
-		}
+                const actionBtnHtml = isDone
+                    ? `<span class="text-xs font-bold text-gray-400">Đã kết thúc</span>`
+                    : (hasAppLink
+                        ? `<a href="${escapeHtml(ev.appLink)}" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+                            <span>Đăng ký tham gia</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>`
+                        : `<button type="button" onclick="openEventRegisterPage('${escapeHtml(ev.id)}', true)" class="px-4 py-1.5 rounded-full bg-td hover:bg-td-dark text-white text-xs font-extrabold transition">Đăng ký tham gia</button>`);
+
+                return `
+                <div class="card-elevated rounded-3xl overflow-hidden flex flex-col justify-between ${isFeatured ? 'border-2 border-td bg-teal-50/20' : ''}">
+                    ${ev.banner ? `
+                    <div class="w-full aspect-[16/10] bg-gradient-to-br from-[#0D5C57] to-[#115E59] overflow-hidden border-b border-gray-100 flex items-center justify-center">
+                        <img src="${ev.banner}" alt="${escapeHtml(ev.title)}" class="w-full h-full object-contain object-center block">
+                    </div>` : ''}
+
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-3 py-0.5 rounded-full text-[11px] font-extrabold ${statusCls}">${escapeHtml(ev.status)}</span>
+                                    ${isFeatured ? `<span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-[#FF6B35] text-white uppercase">Nổi bật</span>` : ''}
+                                </div>
+                                <span class="text-xs font-bold text-gray-500">${escapeHtml(ev.date)}</span>
+                            </div>
+                            <h4 class="text-base font-extrabold text-gray-900">${escapeHtml(ev.title)}</h4>
+                            <div class="text-xs text-gray-600 space-y-1">
+                                <div>📍 <strong>Địa điểm:</strong> ${escapeHtml(ev.location)}</div>
+                                <div>🎾 <strong>Nội dung:</strong> ${escapeHtml(ev.format)}</div>
+                                ${ev.prizeInfo ? `<div class="text-amber-900 font-bold">🏆 ${escapeHtml(ev.prizeInfo)}</div>` : ''}
+                                ${ev.description ? `<div class="text-gray-500 pt-1">ℹ️ ${escapeHtml(ev.description)}</div>` : ''}
+                            </div>
+                            ${renderEventQuickLinksHtml(ev, true)}
+                            ${regPreviewHtml}
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center ${hasAppLink ? 'justify-end' : 'justify-between'} gap-2">
+                            ${hasAppLink
+                                ? ''
+                                : `<button type="button" onclick="openEventRegisterPage('${escapeHtml(ev.id)}', false)" class="text-xs font-extrabold text-td hover:underline">
+                                    Đã đăng kí (${regCount}) →
+                                </button>`
+                            }
+
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${btc ? `
+                                    <button type="button" onclick="openEditEventModal('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-extrabold transition">
+                                        Sửa
+                                    </button>
+                                    <button type="button" onclick="deleteEventBtc('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
+                                        Xóa
+                                    </button>
+                                ` : ''}
+
+                                ${actionBtnHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
 
         function renderCommittee() {
             if (!isBtcMode()) return;
             const logs = [];
             appState.players.filter(p => p.status === 'approved').forEach(p => {
-                (p.history || []).forEach(h => logs.push({ ...h, name: p.name, code: p.code }));
+                (p.history || []).forEach(h => {
+                    const deltaVal = h.delta !== undefined
+                        ? Number(h.delta)
+                        : Number((parseFloat(h.change) || 0).toFixed(2));
+                    logs.push({ ...h, delta: deltaVal, name: p.name, code: p.code });
+                });
             });
             document.getElementById('auditLogBody').innerHTML = logs.slice(-20).reverse().map(l => `
                 <tr>
                     <td class="py-2.5 px-4 text-gray-500">${escapeHtml(l.date)}</td>
-                    <td class="py-2.5 px-4 font-bold text-gray-900">${escapeHtml(l.name)} (${l.code})</td>
-                    <td class="py-2.5 px-4 text-gray-700">${escapeHtml(l.tournament)}</td>
+                    <td class="py-2.5 px-4 font-bold text-gray-900">${escapeHtml(l.name)} (${escapeHtml(l.code)})</td>
+                    <td class="py-2.5 px-4 text-gray-700">${escapeHtml(l.tournament || 'Cập nhật điểm trình')}</td>
                     <td class="py-2.5 px-4 text-center font-extrabold ${l.delta > 0 ? 'text-td-dark' : l.delta < 0 ? 'text-rose-600' : 'text-gray-500'}">${l.delta > 0 ? '+' + Number(l.delta).toFixed(2) : Number(l.delta).toFixed(2)}</td>
                     <td class="py-2.5 px-4 text-gray-500">${escapeHtml(l.reason || 'Cập nhật BXH Tam Điệp')}</td>
                 </tr>
@@ -2294,8 +3020,14 @@
             document.getElementById('btcBarPendingCount').innerText = pending.length;
         }
 
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); lucide.createIcons(); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
 
         function showToast(msg, type = 'info') {
             const box = document.getElementById('toastContainer');
@@ -2315,23 +3047,537 @@
             renderEvents();
             renderCommittee();
             lucide.createIcons();
-			
-			if (currentEventPageId) {
-				const curEv = (appState.events || []).find(x => String(x.id) === String(currentEventPageId));
-				if (curEv) {
-					renderEventPageHeader(normalizeEvent(curEv));
-					renderEventPageRegistrations();
-				}
-			}
+
+            if (currentEventPageId) {
+                const curEv = (appState.events || []).find(x => String(x.id) === String(currentEventPageId));
+                if (curEv) {
+                    renderEventPageHeader(normalizeEvent(curEv));
+                    renderEventPageRegistrations();
+                }
+            }
+        }
+
+        function openEventRegisterPage(eventId, focusForm = true) {
+            const rawEv = (appState.events || []).find(x => x.id === eventId);
+            if (!rawEv) return;
+            const ev = normalizeEvent(rawEv);
+
+            if (focusForm && ev.appLink) {
+                window.open(ev.appLink, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            currentEventPageId = ev.id;
+
+            document.getElementById('eventPageEventId').value = ev.id;
+
+            const rawCats = String(ev.format || '')
+                .split(/,|&|\+|\/|\n/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            const cats = rawCats.length ? rawCats : [ev.format || 'Nội dung thi đấu chính thức'];
+
+            const catSelect = document.getElementById('eventPageCategory');
+            catSelect.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+            const filterCatSelect = document.getElementById('eventPageFilterCategory');
+            const prevFilter = filterCatSelect.value;
+            filterCatSelect.innerHTML = `<option value="ALL">Tất cả nội dung</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            filterCatSelect.value = Array.from(filterCatSelect.options).some(o => o.value === prevFilter) ? prevFilter : 'ALL';
+
+            renderEventPageHeader(ev);
+            renderEventPageRegistrations();
+            navigateToPage('event-register');
+
+            const formCard = document.getElementById('eventPageFormCard');
+            if (formCard) {
+                formCard.classList.toggle('hidden', ev.status === 'Đã hoàn thành' || !focusForm);
+            }
+        }
+
+        function renderEventPageHeader(ev) {
+            const heroCard = document.getElementById('eventPageHeroCard');
+            if (!heroCard) return;
+            const normalized = normalizeEvent(ev);
+            const isDone = normalized.status === 'Đã hoàn thành';
+            const statusCls = isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark';
+            const regCount = normalized.registrations.length;
+            const btc = isBtcMode();
+
+            heroCard.innerHTML = `
+                ${normalized.banner ? `
+                <div class="w-full aspect-[16/10] max-h-80 bg-gradient-to-br from-[#0D5C57] to-[#115E59] overflow-hidden border-b border-gray-100 flex items-center justify-center">
+                    <img src="${normalized.banner}" alt="${escapeHtml(normalized.title)}" class="w-full h-full object-contain object-center block">
+                </div>` : ''}
+                <div class="p-6 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusCls}">${escapeHtml(normalized.status)}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-td">📅 ${escapeHtml(normalized.date)}</span>
+                            ${btc ? `
+                                <button type="button" onclick="openEditEventModal('${escapeHtml(normalized.id)}')" class="px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-extrabold transition">Sửa giải</button>
+                                <button type="button" onclick="deleteEventBtc('${escapeHtml(normalized.id)}')" class="px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">Xóa giải</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-gray-900">${escapeHtml(normalized.title)}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm text-gray-700">
+                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
+                            <span class="text-[10px] font-extrabold uppercase text-gray-400 block">Địa điểm</span>
+                            <strong class="font-bold text-gray-900">${escapeHtml(normalized.location)}</strong>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
+                            <span class="text-[10px] font-extrabold uppercase text-gray-400 block">Nội dung thi đấu</span>
+                            <strong class="font-bold text-td-dark">${escapeHtml(normalized.format)}</strong>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/80">
+                            <span class="text-[10px] font-extrabold uppercase text-td-dark block">Đã đăng ký</span>
+                            <strong class="text-base font-black text-td-dark tabular-nums">${regCount} cặp / VĐV</strong>
+                        </div>
+                    </div>
+                    ${normalized.prizeInfo ? `
+                    <div class="p-3 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm font-bold text-amber-950">
+                        🏆 ${escapeHtml(normalized.prizeInfo)}
+                    </div>` : ''}
+                    ${renderEventQuickLinksHtml(normalized, false)}
+                    ${normalized.description ? `<p class="text-xs sm:text-sm text-gray-600 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">${escapeHtml(normalized.description)}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function renderEventPageRegistrations() {
+            if (!currentEventPageId) return;
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(currentEventPageId));
+            if (!rawEv) return;
+            const ev = normalizeEvent(rawEv);
+
+            const filterCat = document.getElementById('eventPageFilterCategory')?.value || 'ALL';
+            const regs = ev.registrations.filter(r => filterCat === 'ALL' || r.category === filterCat);
+
+            document.getElementById('eventPageRegCount').innerText = regs.length;
+            const btc = isBtcMode();
+
+            const btnExportExcel = document.getElementById('btnExportEventExcel');
+            if (btnExportExcel) {
+                btnExportExcel.classList.toggle('hidden', !btc);
+            }
+
+            const cardsContainer = document.getElementById('eventPageRegistrationsCards');
+            if (!cardsContainer) return;
+
+            if (!regs.length) {
+                cardsContainer.innerHTML = `
+                    <div class="col-span-full py-12 px-4 text-center bg-gray-50/80 rounded-3xl border border-dashed border-gray-200 space-y-2">
+                        <div class="w-11 h-11 rounded-full bg-teal-50 text-td mx-auto flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-sm font-bold text-gray-600">Chưa có cặp đấu / VĐV nào đăng ký trong giải hoặc nội dung này.</div>
+                        <div class="text-xs text-gray-400">Hãy điền phiếu phía trên để ghi danh tham gia giải đấu!</div>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            cardsContainer.innerHTML = regs.map((r, idx) => {
+                const pair = parsePairRegistration(r);
+                const stt = idx + 1;
+
+                const vdv1ScoreText = pair.vdv1Score !== null ? pair.vdv1Score.toFixed(2) : '—';
+                const vdv2HasName = Boolean(pair.vdv2Name);
+                const vdv2ScoreText = pair.vdv2Score !== null ? pair.vdv2Score.toFixed(2) : '—';
+                const totalText = pair.totalScore !== null ? pair.totalScore.toFixed(2) : '—';
+
+                return `
+                <div class="card-elevated rounded-3xl p-5 flex flex-col justify-between gap-4 border-gray-200/90">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-teal-950 text-white text-xs font-black tabular-nums">
+                                #${String(stt).padStart(2, '0')}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-50 text-td-dark border border-teal-200">
+                                ${escapeHtml(r.category)}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            ${pair.totalScore !== null ? `
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300/80 tabular-nums">
+                                Tổng trình: ${totalText}
+                            </span>` : ''}
+
+                            ${btc ? `
+                            <button type="button" onclick="deleteEventRegistration('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" title="Xóa đăng ký" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
+                                Xóa
+                            </button>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="p-3.5 rounded-2xl score-box-td flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-td text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                                    ${getInitials(pair.vdv1Name)}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-td-dark block">VĐV 1</span>
+                                    <div class="font-extrabold text-sm text-gray-900 truncate" title="${escapeHtml(pair.vdv1Name)}">
+                                        ${escapeHtml(pair.vdv1Name)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0 pl-2 border-l border-teal-700/15">
+                                <span class="text-[9px] font-extrabold uppercase text-gray-500 block">Trình</span>
+                                <span class="text-base font-black text-td-dark tabular-nums">${vdv1ScoreText}</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl ${vdv2HasName ? 'bg-amber-50/70 border border-amber-200/90' : 'bg-gray-50/80 border border-dashed border-gray-200'} flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-full ${vdv2HasName ? 'bg-amber-500 text-white' : 'bg-gray-200 text-gray-500'} font-black text-xs flex items-center justify-center shrink-0">
+                                    ${vdv2HasName ? getInitials(pair.vdv2Name) : '?'}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-black uppercase tracking-wider ${vdv2HasName ? 'text-amber-800' : 'text-gray-400'} block">VĐV 2 (Partner)</span>
+                                    <div class="font-extrabold text-sm ${vdv2HasName ? 'text-gray-900' : 'text-gray-400 italic'} truncate" title="${escapeHtml(pair.vdv2Name || 'Chưa ghép cặp')}">
+                                        ${vdv2HasName ? escapeHtml(pair.vdv2Name) : 'Đang tìm partner'}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0 pl-2 border-l ${vdv2HasName ? 'border-amber-700/15' : 'border-gray-200'}">
+                                <span class="text-[9px] font-extrabold uppercase text-gray-500 block">Trình</span>
+                                <span class="text-base font-black ${vdv2HasName ? 'text-amber-900' : 'text-gray-400'} tabular-nums">${vdv2ScoreText}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span class="inline-flex items-center gap-1 font-semibold text-gray-700">
+                                <i data-lucide="phone" class="w-3.5 h-3.5 text-td"></i>
+                                ${escapeHtml(r.phone)}
+                            </span>
+                            ${r.club ? `
+                            <span class="inline-flex items-center gap-1 text-gray-500">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400"></i>
+                                ${escapeHtml(r.club)}
+                            </span>` : ''}
+                        </div>
+                        ${r.createdAt ? `<span class="text-[11px] text-gray-400 font-semibold">ĐK: ${escapeHtml(r.createdAt)}</span>` : ''}
+                    </div>
+
+                    ${r.note ? `
+                    <div class="text-xs text-gray-600 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+                        📝 <strong>Ghi chú:</strong> ${escapeHtml(r.note)}
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // KẾT XUẤT EXCEL CHỈ CHO PHÉP Ở CHẾ ĐỘ BTC (CÁC CỘT: Stt, VDV1, Trình, VDV2, Trình)
+        function exportEventRegistrationsExcel() {
+            if (!isBtcMode()) {
+                showToast('🔒 Chức năng xuất Excel chỉ dành cho Ban Tổ Chức (BTC)!', 'warning');
+                return;
+            }
+            if (!currentEventPageId) return;
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(currentEventPageId));
+            if (!rawEv) return;
+            const ev = normalizeEvent(rawEv);
+
+            const filterCat = document.getElementById('eventPageFilterCategory')?.value || 'ALL';
+            const regs = ev.registrations.filter(r => filterCat === 'ALL' || r.category === filterCat);
+
+            if (!regs.length) {
+                showToast('⚠️ Chưa có dữ liệu VĐV đăng ký để xuất Excel!', 'warning');
+                return;
+            }
+
+            const headers = ['Stt', 'VDV1', 'Trình', 'VDV2', 'Trình'];
+            const rows = regs.map((r, idx) => {
+                const pair = parsePairRegistration(r);
+                return [
+                    idx + 1,
+                    pair.vdv1Name || '',
+                    pair.vdv1Score !== null ? pair.vdv1Score : '',
+                    pair.vdv2Name || '',
+                    pair.vdv2Score !== null ? pair.vdv2Score : ''
+                ];
+            });
+
+            const safeSlug = String(ev.title || 'giai-dau')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .toLowerCase() || 'danh-sach-dang-ky';
+            const fileName = `DS_VDV_${safeSlug}.xlsx`;
+
+            if (typeof window.XLSX !== 'undefined') {
+                const aoa = [headers, ...rows];
+                const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+
+                ws['!cols'] = [
+                    { wch: 7 },
+                    { wch: 28 },
+                    { wch: 11 },
+                    { wch: 28 },
+                    { wch: 11 }
+                ];
+
+                for (let rIdx = 1; rIdx <= rows.length; rIdx++) {
+                    const cellC = ws[window.XLSX.utils.encode_cell({ r: rIdx, c: 2 })];
+                    if (cellC && typeof cellC.v === 'number') {
+                        cellC.z = '0.00';
+                    }
+                    const cellE = ws[window.XLSX.utils.encode_cell({ r: rIdx, c: 4 })];
+                    if (cellE && typeof cellE.v === 'number') {
+                        cellE.z = '0.00';
+                    }
+                }
+
+                const wb = window.XLSX.utils.book_new();
+                window.XLSX.utils.book_append_sheet(wb, ws, 'DanhSachDangKy');
+                window.XLSX.writeFile(wb, fileName);
+                showToast(`📊 Đã xuất file Excel (${regs.length} cặp): ${fileName}`, 'success');
+            } else {
+                const csvLines = [headers, ...rows].map(row =>
+                    row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')
+                );
+                const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName.replace(/\.xlsx$/, '.csv');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`📊 Đã xuất file danh sách (${regs.length} cặp)!`, 'success');
+            }
+        }
+
+        async function submitEventPageRegistration(e) {
+            e.preventDefault();
+            const eventId = document.getElementById('eventPageEventId').value || currentEventPageId;
+            const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
+            if (!rawEv) return;
+
+            const btn = document.getElementById('btnSubmitEventPageReg');
+            if (btn) btn.disabled = true;
+
+            const currentEv = normalizeEvent(rawEv);
+            const vdv1Name = document.getElementById('eventPageName').value.trim();
+            const vdv1Score = Number((parseFloat(document.getElementById('eventPageScore').value) || 2.50).toFixed(2));
+            const partnerName = document.getElementById('eventPagePartner').value.trim();
+            const partnerScoreRaw = document.getElementById('eventPagePartnerScore').value.trim();
+            const partnerScore = partnerScoreRaw !== '' ? Number(parseFloat(partnerScoreRaw).toFixed(2)) : '';
+
+            const partnerDisplay = partnerName
+                ? (partnerScore !== '' ? `${partnerName} (${Number(partnerScore).toFixed(2)})` : partnerName)
+                : 'Chưa khai báo partner';
+
+            const entry = {
+                id: 'reg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                category: document.getElementById('eventPageCategory').value,
+                name: vdv1Name,
+                phone: document.getElementById('eventPagePhone').value.trim(),
+                score: vdv1Score,
+                club: document.getElementById('eventPageClub').value,
+                partnerName: partnerName,
+                partnerScore: partnerScore,
+                partner: partnerDisplay,
+                note: document.getElementById('eventPageNote').value.trim(),
+                createdAt: new Date().toLocaleDateString('vi-VN')
+            };
+
+            const nextRegs = [...currentEv.registrations, entry];
+            const updatedEv = normalizeEvent({
+                ...currentEv,
+                registrations: nextRegs,
+                registeredCount: nextRegs.length
+            });
+
+            document.getElementById('eventPageName').value = '';
+            document.getElementById('eventPagePhone').value = '';
+            document.getElementById('eventPagePartner').value = '';
+            document.getElementById('eventPagePartnerScore').value = '';
+            document.getElementById('eventPageNote').value = '';
+
+            await saveEventToStore(updatedEv);
+            renderEventPageHeader(updatedEv);
+            renderEventPageRegistrations();
+            renderEvents();
+            updateBannerStats();
+
+            if (btn) btn.disabled = false;
+            showToast(`🎾 ${entry.name}${partnerName ? ' & ' + partnerName : ''} đã đăng ký "${entry.category}" thành công!`, 'success');
+        }
+
+        async function deleteEventRegistration(eventId, regId) {
+            if (!isBtcMode()) return;
+            const rawEv = (appState.events || []).find(x => x.id === eventId);
+            if (!rawEv) return;
+
+            const currentEv = normalizeEvent(rawEv);
+            const nextRegs = currentEv.registrations.filter(r => r.id !== regId);
+            const updatedEv = normalizeEvent({
+                ...currentEv,
+                registrations: nextRegs,
+                registeredCount: nextRegs.length
+            });
+
+            await saveEventToStore(updatedEv);
+            renderEventPageHeader(updatedEv);
+            renderEventPageRegistrations();
+            renderEvents();
+            updateBannerStats();
+            showToast('🗑️ Đã xóa lượt đăng ký khỏi giải đấu.', 'info');
+        }
+
+        function openEditPlayerModal(playerId) {
+            if (!isBtcMode()) {
+                showToast('🔒 Vui lòng mở khóa chế độ BTC để chỉnh sửa VĐV.', 'warning');
+                return;
+            }
+            const rawPlayer = (appState.players || []).find(x => String(x.id) === String(playerId));
+            if (!rawPlayer) return;
+            const p = normalizePlayer(rawPlayer);
+
+            document.getElementById('editPlayerId').value = p.id;
+            document.getElementById('editPlayerCodeBadge').innerText = p.code || 'VĐV';
+            document.getElementById('editNameInput').value = p.name || '';
+            document.getElementById('editPhoneInput').value = p.phone || '';
+            document.getElementById('editGenderInput').value = p.gender || 'Nam';
+            document.getElementById('editBirthYearInput').value = p.birthYear || '';
+            document.getElementById('editClubInput').value = p.club || '';
+            document.getElementById('editRefScoreInput').value = Number(p.refScore ?? p.tdScore ?? 2.50).toFixed(2);
+            document.getElementById('editRefSourceInput').value = p.refSource || 'Chưa có';
+            document.getElementById('editScoreInput').value = Number(p.tdScore ?? 2.50).toFixed(2);
+            document.getElementById('editStatusInput').value = p.status || 'approved';
+            document.getElementById('editExpInput').value = p.exp || p.experience || '';
+            document.getElementById('editNoteInput').value = p.note || p.notes || '';
+            document.getElementById('editHistoryReasonInput').value = '';
+
+            editingPlayerAvatarBase64 = p.avatar || '';
+            const avatarInput = document.getElementById('editAvatarInput');
+            if (avatarInput) avatarInput.value = '';
+            syncEditAvatarPreview(p.name, editingPlayerAvatarBase64);
+
+            openModal('editPlayerModal');
+        }
+
+        function syncEditAvatarPreview(name, avatarDataUrl) {
+            const img = document.getElementById('editAvatarImg');
+            const initials = document.getElementById('editAvatarInitials');
+            if (initials) initials.innerText = getInitials(name || 'VĐV');
+            if (avatarDataUrl && img) {
+                img.src = avatarDataUrl;
+                img.classList.remove('hidden');
+                initials?.classList.add('hidden');
+            } else if (img) {
+                img.src = '';
+                img.classList.add('hidden');
+                initials?.classList.remove('hidden');
+            }
+        }
+
+        async function previewEditAvatar(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                editingPlayerAvatarBase64 = await compressAvatarSquare(e.target.result, 120, 0.65);
+                const currentName = document.getElementById('editNameInput')?.value || 'VĐV';
+                syncEditAvatarPreview(currentName, editingPlayerAvatarBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearEditAvatar() {
+            editingPlayerAvatarBase64 = '';
+            const avatarInput = document.getElementById('editAvatarInput');
+            if (avatarInput) avatarInput.value = '';
+            const currentName = document.getElementById('editNameInput')?.value || 'VĐV';
+            syncEditAvatarPreview(currentName, '');
+        }
+
+        async function submitEditPlayer(e) {
+            e.preventDefault();
+            if (!isBtcMode()) return;
+
+            const playerId = document.getElementById('editPlayerId').value;
+            const rawPlayer = (appState.players || []).find(x => String(x.id) === String(playerId));
+            if (!rawPlayer) return;
+
+            const oldPlayer = normalizePlayer(rawPlayer);
+            const oldScore = Number(Number(oldPlayer.tdScore ?? 2.50).toFixed(2));
+            const newScore = Number((parseFloat(document.getElementById('editScoreInput').value) || oldScore).toFixed(2));
+            const newRefScore = Number((parseFloat(document.getElementById('editRefScoreInput').value) || newScore).toFixed(2));
+            const customReason = document.getElementById('editHistoryReasonInput').value.trim();
+
+            const nextHistory = Array.isArray(oldPlayer.history) ? [...oldPlayer.history] : [];
+            if (oldScore !== newScore) {
+                const diff = Number((newScore - oldScore).toFixed(2));
+                const todayStr = new Date().toLocaleDateString('vi-VN');
+                nextHistory.push({
+                    id: 'h_' + Date.now(),
+                    date: todayStr,
+                    tournament: 'Cập nhật hồ sơ BTC',
+                    oldScore,
+                    newScore,
+                    delta: diff,
+                    reason: customReason || `BTC điều chỉnh điểm trình (${oldScore.toFixed(2)} → ${newScore.toFixed(2)})`,
+                    reviewer: 'Ban Chuyên Môn Tam Điệp'
+                });
+            }
+
+            const expVal = document.getElementById('editExpInput').value.trim();
+            const noteVal = document.getElementById('editNoteInput').value.trim();
+
+            const updatedPlayer = normalizePlayer({
+                ...oldPlayer,
+                name: document.getElementById('editNameInput').value.trim(),
+                phone: document.getElementById('editPhoneInput').value.trim(),
+                gender: document.getElementById('editGenderInput').value,
+                birthYear: parseInt(document.getElementById('editBirthYearInput').value, 10) || oldPlayer.birthYear || 1992,
+                club: document.getElementById('editClubInput').value.trim(),
+                refScore: newRefScore,
+                refSource: document.getElementById('editRefSourceInput').value,
+                tdScore: newScore,
+                score: newScore,
+                status: document.getElementById('editStatusInput').value,
+                exp: expVal,
+                experience: expVal,
+                note: noteVal,
+                notes: noteVal,
+                avatar: editingPlayerAvatarBase64,
+                history: nextHistory,
+                updatedAt: Date.now()
+            });
+
+            closeModal('editPlayerModal');
+            await savePlayerToStore(updatedPlayer);
+            renderAll();
+
+            showToast(
+                oldScore !== newScore
+                    ? `✅ Đã cập nhật hồ sơ & ghi nhận điểm trình ${oldScore.toFixed(2)} → ${newScore.toFixed(2)}!`
+                    : `✅ Đã cập nhật hồ sơ VĐV ${updatedPlayer.name}!`,
+                'success'
+            );
         }
 
         Object.assign(window, {
             goToHubSection,
             navigateToPage,
-			openEventRegisterPage,
-			renderEventPageRegistrations,
-			submitEventPageRegistration,
-			deleteEventRegistration,
+            openEventRegisterPage,
+            renderEventPageRegistrations,
+            exportEventRegistrationsExcel,
+            submitEventPageRegistration,
+            deleteEventRegistration,
             toggleMobileMenu,
             closeMobileMenu,
             updateRegInitials,
@@ -2348,13 +3594,21 @@
             adjustScoreQuick,
             openCreateEventModal,
             submitCreateEvent,
-            registerForEvent,
+            openEditEventModal,
+            previewEditEventBanner,
+            clearEditEventBannerPreview,
+            submitEditEvent,
+            deleteEventBtc,
             openWipePlayersModal,
             confirmWipePlayersData,
             renderRanking,
-            closeModal,			
-			previewEventBanner,
-			clearEventBannerPreview
+            closeModal,
+            previewEventBanner,
+            clearEventBannerPreview,
+            openEditPlayerModal,
+            previewEditAvatar,
+            clearEditAvatar,
+            submitEditPlayer
         });
 
         window.addEventListener('keydown', (e) => {
@@ -2370,195 +3624,6 @@
             renderAll();
             ensureFirestoreReady();
         });
-		
-				
-		function openEventRegisterPage(eventId, focusForm = true) {
-			const rawEv = (appState.events || []).find(x => x.id === eventId);
-			if (!rawEv) return;
-			const ev = normalizeEvent(rawEv);
-			currentEventPageId = ev.id;
-
-			document.getElementById('eventPageEventId').value = ev.id;
-
-			// Tự động tách nội dung thi đấu từ trường Thể thức (ngăn cách bởi dấu phẩy, &, +, /, xuống dòng)
-			const rawCats = String(ev.format || '')
-				.split(/,|&|\+|\/|\n/)
-				.map(s => s.trim())
-				.filter(Boolean);
-			const cats = rawCats.length ? rawCats : [ev.format || 'Nội dung thi đấu chính thức'];
-
-			// Nạp danh sách nội dung vào Form đăng ký
-			const catSelect = document.getElementById('eventPageCategory');
-			catSelect.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-			// Nạp danh sách nội dung vào Bộ lọc bảng VĐV
-			const filterCatSelect = document.getElementById('eventPageFilterCategory');
-			const prevFilter = filterCatSelect.value;
-			filterCatSelect.innerHTML = `<option value="ALL">Tất cả nội dung</option>` +
-				cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-			filterCatSelect.value = Array.from(filterCatSelect.options).some(o => o.value === prevFilter) ? prevFilter : 'ALL';
-
-			renderEventPageHeader(ev);
-			renderEventPageRegistrations();
-			navigateToPage('event-register');
-
-			// Ẩn form nếu giải đã kết thúc hoặc người dùng chỉ bấm xem DS VĐV
-			const formCard = document.getElementById('eventPageFormCard');
-			if (formCard) {
-				formCard.classList.toggle('hidden', ev.status === 'Đã hoàn thành' || !focusForm);
-			}
-		}
-		
-		
-		
-		function renderEventPageHeader(ev) {
-			const heroCard = document.getElementById('eventPageHeroCard');
-			if (!heroCard) return;
-			const normalized = normalizeEvent(ev);
-			const isDone = normalized.status === 'Đã hoàn thành';
-			const statusCls = isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark';
-			const regCount = normalized.registrations.length;
-
-			heroCard.innerHTML = `
-				${normalized.banner ? `
-				<div class="w-full h-52 sm:h-64 bg-gray-100 overflow-hidden border-b border-gray-100">
-					<img src="${normalized.banner}" alt="${escapeHtml(normalized.title)}" class="w-full h-full object-cover">
-				</div>` : ''}
-				<div class="p-6 space-y-3">
-					<div class="flex flex-wrap items-center justify-between gap-2">
-						<span class="px-3 py-1 rounded-full text-xs font-extrabold ${statusCls}">${escapeHtml(normalized.status)}</span>
-						<span class="text-xs font-extrabold text-td">📅 ${escapeHtml(normalized.date)}</span>
-					</div>
-					<h2 class="text-2xl sm:text-3xl font-black text-gray-900">${escapeHtml(normalized.title)}</h2>
-					<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm text-gray-700">
-						<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
-							<span class="text-[10px] font-extrabold uppercase text-gray-400 block">Địa điểm</span>
-							<strong class="font-bold text-gray-900">${escapeHtml(normalized.location)}</strong>
-						</div>
-						<div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
-							<span class="text-[10px] font-extrabold uppercase text-gray-400 block">Thể thức / Nội dung</span>
-							<strong class="font-bold text-td-dark">${escapeHtml(normalized.format)}</strong>
-						</div>
-						<div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/80">
-							<span class="text-[10px] font-extrabold uppercase text-td-dark block">Đã đăng ký</span>
-							<strong class="text-base font-black text-td-dark tabular-nums">${regCount} VĐV</strong>
-						</div>
-					</div>
-				</div>
-			`;
-		}
-
-		function renderEventPageRegistrations() {
-			if (!currentEventPageId) return;
-			const rawEv = (appState.events || []).find(x => String(x.id) === String(currentEventPageId));
-			if (!rawEv) return;
-			const ev = normalizeEvent(rawEv);
-
-			const filterCat = document.getElementById('eventPageFilterCategory')?.value || 'ALL';
-			const regs = ev.registrations.filter(r => filterCat === 'ALL' || r.category === filterCat);
-
-			document.getElementById('eventPageRegCount').innerText = regs.length;
-			const btc = isBtcMode();
-			document.getElementById('eventPageActionHeader')?.classList.toggle('hidden', !btc);
-
-			const tbody = document.getElementById('eventPageRegistrationsBody');
-			if (!tbody) return;
-
-			if (!regs.length) {
-				tbody.innerHTML = `<tr><td colspan="${btc ? 7 : 6}" class="py-8 px-4 text-center text-gray-400">Chưa có VĐV nào đăng ký trong giải/nội dung này.</td></tr>`;
-				return;
-			}
-
-			tbody.innerHTML = regs.map((r, idx) => `
-				<tr class="hover:bg-slate-50/80">
-					<td class="py-3 px-4 font-bold text-gray-500 tabular-nums">${idx + 1}</td>
-					<td class="py-3 px-4">
-						<div class="font-extrabold text-gray-900">${escapeHtml(r.name)}</div>
-						${r.note ? `<div class="text-xs text-gray-500 mt-0.5">${escapeHtml(r.note)}</div>` : ''}
-					</td>
-					<td class="py-3 px-4 text-gray-700 font-semibold">${escapeHtml(r.phone)}</td>
-					<td class="py-3 px-4">
-						<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-td-dark border border-teal-200">${escapeHtml(r.category)}</span>
-					</td>
-					<td class="py-3 px-4 text-center font-black text-td-dark tabular-nums">${Number(r.score || 0).toFixed(2)}</td>
-					<td class="py-3 px-4 text-xs text-gray-600">
-						<div><strong>Cặp:</strong> ${escapeHtml(r.partner || '—')}</div>
-						<div class="text-gray-400">${escapeHtml(r.club || '')}</div>
-					</td>
-					${btc ? `
-					<td class="py-3 px-4 text-center">
-						<button type="button" onclick="deleteEventRegistration('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">Xóa</button>
-					</td>` : ''}
-				</tr>
-			`).join('');
-		}
-
-		async function submitEventPageRegistration(e) {
-			e.preventDefault();
-			const eventId = document.getElementById('eventPageEventId').value || currentEventPageId;
-			const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
-			if (!rawEv) return;
-
-			const btn = document.getElementById('btnSubmitEventPageReg');
-			if (btn) btn.disabled = true;
-
-			const currentEv = normalizeEvent(rawEv);
-			const entry = {
-				id: 'reg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-				category: document.getElementById('eventPageCategory').value,
-				name: document.getElementById('eventPageName').value.trim(),
-				phone: document.getElementById('eventPagePhone').value.trim(),
-				score: Number((parseFloat(document.getElementById('eventPageScore').value) || 2.50).toFixed(2)),
-				club: document.getElementById('eventPageClub').value,
-				partner: document.getElementById('eventPagePartner').value.trim() || 'Chưa khai báo partner',
-				note: document.getElementById('eventPageNote').value.trim(),
-				createdAt: new Date().toLocaleDateString('vi-VN')
-			};
-
-			const nextRegs = [...currentEv.registrations, entry];
-			const updatedEv = normalizeEvent({
-				...currentEv,
-				registrations: nextRegs,
-				registeredCount: nextRegs.length
-			});
-
-			document.getElementById('eventPageName').value = '';
-			document.getElementById('eventPagePhone').value = '';
-			document.getElementById('eventPagePartner').value = '';
-			document.getElementById('eventPageNote').value = '';
-
-			await saveEventToStore(updatedEv);
-			renderEventPageHeader(updatedEv);
-			renderEventPageRegistrations();
-			renderEvents();
-			updateBannerStats();
-
-			if (btn) btn.disabled = false;
-			showToast(`🎾 ${entry.name} đã đăng ký "${entry.category}" thành công!`, 'success');
-		}
-
-		
-
-		async function deleteEventRegistration(eventId, regId) {
-			if (!isBtcMode()) return;
-			const rawEv = (appState.events || []).find(x => x.id === eventId);
-			if (!rawEv) return;
-
-			const currentEv = normalizeEvent(rawEv);
-			const nextRegs = currentEv.registrations.filter(r => r.id !== regId);
-			const updatedEv = normalizeEvent({
-				...currentEv,
-				registrations: nextRegs,
-				registeredCount: nextRegs.length
-			});
-
-			await saveEventToStore(updatedEv);
-			renderEventPageHeader(updatedEv);
-			renderEventPageRegistrations();
-			renderEvents();
-			updateBannerStats();
-			showToast('🗑️ Đã xóa lượt đăng ký khỏi giải đấu.', 'info');
-		}
     </script>
 </body>
 </html>
