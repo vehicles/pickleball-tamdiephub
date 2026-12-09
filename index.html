@@ -2931,7 +2931,7 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                pendingAvatarBase64 = await compressAvatarSquare(e.target.result, 120, 0.65);
+                pendingAvatarBase64 = await compressAvatarSquare(e.target.result, 320, 0.8);
                 const img = document.getElementById('regAvatarImg');
                 if (pendingAvatarBase64) {
                     img.src = pendingAvatarBase64;
@@ -3144,7 +3144,7 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                requestEditAvatarBase64 = await compressAvatarSquare(e.target.result, 120, 0.65);
+                requestEditAvatarBase64 = await compressAvatarSquare(e.target.result, 320, 0.8);
                 const nameVal = document.getElementById('reqEditNameInput')?.value || 'TD';
                 syncRequestEditAvatarPreview(nameVal, requestEditAvatarBase64);
             };
@@ -4936,7 +4936,7 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                editingPlayerAvatarBase64 = await compressAvatarSquare(e.target.result, 120, 0.65);
+                editingPlayerAvatarBase64 = await compressAvatarSquare(e.target.result, 320, 0.8);
                 const currentName = document.getElementById('editNameInput')?.value || 'VĐV';
                 syncEditAvatarPreview(currentName, editingPlayerAvatarBase64);
             };
