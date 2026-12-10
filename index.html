@@ -208,6 +208,15 @@
             background-color: rgba(15, 23, 42, 0.55);
             backdrop-filter: blur(6px);
         }
+
+        /* Điện thoại: chữ ô nhập >= 16px để iPhone không tự phóng to khi chạm vào ô */
+        @media (max-width: 767px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-white text-gray-900">
