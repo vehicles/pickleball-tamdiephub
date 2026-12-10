@@ -278,7 +278,7 @@
 
                 <button type="button" onclick="navigateToPage('register')" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold bg-[#FF6B35] hover:bg-[#e85a27] text-white transition-all duration-300 shadow-2xs">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                    <span>Đăng ký</span>
+                    <span class="whitespace-nowrap xl:hidden">Chấm trình</span><span class="whitespace-nowrap hidden xl:inline">Đăng ký chấm trình</span>
                 </button>
 
                 <button type="button" onclick="openBtcLoginModal()" id="headerBtcBtn" title="Đăng nhập BTC" aria-label="Đăng nhập BTC" class="hidden lg:inline-flex p-2.5 rounded-2xl text-gray-500 hover:text-td-dark hover:bg-teal-50 transition-colors relative">
@@ -333,7 +333,7 @@
             </button>
             <button type="button" onclick="navigateToPage('register'); closeMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-[#FF6B35] bg-orange-50/70 hover:bg-orange-50 flex items-center gap-2.5 transition">
                 <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-                <span>Đăng ký</span>
+                <span class="whitespace-nowrap">Đăng ký chấm trình</span>
             </button>
             <button type="button" onclick="closeMobileMenu(); openBtcLoginModal()" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-bold text-gray-500 hover:bg-gray-100 flex items-center gap-2.5 transition">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -420,7 +420,7 @@
                 <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <button type="button" onclick="navigateToPage('register')" class="px-6 py-3 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-lg transition-all duration-300">
                         <i data-lucide="user-plus" class="w-5 h-5"></i>
-                        <span>Đăng ký</span>
+                        <span class="whitespace-nowrap">Đăng ký chấm trình</span>
                     </button>
                     <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#truc-tiep" id="heroLiveBtn" title="Xem tỷ số trực tiếp giải MLP Tam Điệp Tour 2026" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
                         <span data-mlp-live-dot class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true"></span>
