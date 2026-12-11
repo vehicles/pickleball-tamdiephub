@@ -3727,13 +3727,23 @@
             showToast(`🗑️ Đã xóa sự kiện "${ev.title}".`, 'info');
         }
 
-        // Trang điều hành riêng của từng sự kiện (chia bảng, nhánh đấu, lịch, tỷ số trực tiếp)
-        function getEventOpsUrl(ev) {
-            return `dieu-hanh.html?giai=${encodeURIComponent(ev.id)}`;
+        // Mỗi sự kiện có một trang MLP riêng: <trang MLP>?giai=<mã sự kiện> (thư mời, đăng ký, duyệt, chia đội, điều hành).
+        // Sự kiện cũ có link đăng ký / ứng dụng trỏ thẳng về trang MLP (không có ?giai=) vẫn dùng trang cũ.
+        function isLegacyMlpEvent(ev) {
+            const links = `${ev?.registerUrl || ''} ${ev?.appLink || ''}`;
+            return /pickleball-tamdiephub-mlp1/i.test(links) && !/[?&]giai=/i.test(links);
+        }
+
+        function getEventMlpBaseUrl(ev) {
+            return isLegacyMlpEvent(ev) ? MLP_HOME_URL : `${MLP_HOME_URL}?giai=${encodeURIComponent(ev.id)}`;
+        }
+
+        function getEventOpsUrl(ev, hash = '#truc-tiep') {
+            return `${getEventMlpBaseUrl(ev)}${hash}`;
         }
 
         function renderEventOpsLinkHtml(ev, padCls = 'px-3.5 py-2 text-xs') {
-            return `<a href="${escapeHtml(getEventOpsUrl(ev))}" class="${padCls} rounded-full bg-[#FF6B35] hover:bg-[#e85d2a] text-white font-extrabold inline-flex items-center gap-1.5 transition">
+            return `<a href="${escapeHtml(getEventOpsUrl(ev))}" target="_blank" rel="noopener noreferrer" class="${padCls} rounded-full bg-[#FF6B35] hover:bg-[#e85d2a] text-white font-extrabold inline-flex items-center gap-1.5 transition">
                         <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
                         <span>Lịch thi đấu & tỷ số</span>
                     </a>`;
@@ -3769,7 +3779,7 @@
         const MLP_REGISTER_URL = 'https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky';
 
         function getEventRegisterUrl(ev) {
-            return normalizeSafeUrl(ev?.registerUrl) || MLP_REGISTER_URL;
+            return normalizeSafeUrl(ev?.registerUrl) || getEventOpsUrl(ev, '#dang-ky');
         }
 
         // Ảnh banner luôn hiện trọn vẹn: nền mờ cùng ảnh + ảnh chính "contain"
@@ -3821,7 +3831,7 @@
             const regCount = ev.registrations.length;
             return `
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <a href="${escapeHtml(getEventOpsUrl(ev))}" class="px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold inline-flex items-center gap-1 transition">
+                    <a href="${escapeHtml(getEventOpsUrl(ev, '#dieu-hanh'))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold inline-flex items-center gap-1 transition">
                         <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Điều hành</span>
                     </a>
                     <button type="button" onclick="openEditEventModal('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold inline-flex items-center gap-1 transition">
@@ -3838,7 +3848,7 @@
         }
 
         function renderEventAppLinkHtml(ev) {
-            const opsLink = `<a href="${escapeHtml(getEventOpsUrl(ev))}" class="text-xs font-bold text-[#E8562A] hover:underline inline-flex items-center gap-1">
+            const opsLink = `<a href="${escapeHtml(getEventOpsUrl(ev))}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#E8562A] hover:underline inline-flex items-center gap-1">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Lịch thi đấu & tỷ số</span>
             </a>`;
             if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev)) return opsLink;
