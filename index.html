@@ -5196,6 +5196,8 @@
             ensureFirestoreReady();
             refreshMlpLiveIndicator();
             setInterval(refreshMlpLiveIndicator, 30000);
+            // Link #su-kien (vd. từ trang MLP chung cũ) → cuộn tới danh sách giải đấu
+            if (location.hash === '#su-kien') setTimeout(() => goToHubSection('section-events'), 400);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMlpLiveIndicator(); });
             // Phòng khi mạng chậm/mất: sau 10 giây thôi hiện khung "đang tải", chuyển sang trạng thái trống thật
             setTimeout(() => {
