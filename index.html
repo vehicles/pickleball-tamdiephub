@@ -1343,7 +1343,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[#FF6B35] mb-1">📝 Link trang đăng ký thi đấu (để trống = trang MLP)</label>
-                        <input id="evRegisterUrlInput" type="url" placeholder="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
+                        <input id="evRegisterUrlInput" type="url" placeholder="Để trống: tự dùng trang đăng ký riêng của giải này" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
                     </div>
 
                     <div>
@@ -1465,7 +1465,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[#FF6B35] mb-1">📝 Link trang đăng ký thi đấu (để trống = trang MLP)</label>
-                        <input id="editEvRegisterUrlInput" type="url" placeholder="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
+                        <input id="editEvRegisterUrlInput" type="url" placeholder="Để trống: tự dùng trang đăng ký riêng của giải này" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
                     </div>
 
                     <div>
@@ -3777,9 +3777,18 @@
 
         // Mỗi sự kiện có một trang MLP riêng: <trang MLP>?giai=<mã sự kiện> (thư mời, đăng ký, duyệt, chia đội, điều hành).
         // Sự kiện cũ có link đăng ký / ứng dụng trỏ thẳng về trang MLP (không có ?giai=) vẫn dùng trang cũ.
+        // Chỉ giải MLP Tam Điệp Tour 2026 (dữ liệu cũ) mới dùng trang MLP không có ?giai=.
+        // Mọi sự kiện khác luôn có trang riêng ?giai=<mã sự kiện>, kể cả khi BTC dán link MLP chung.
         function isLegacyMlpEvent(ev) {
+            if (ev?.formatType) return false;
             const links = `${ev?.registerUrl || ''} ${ev?.appLink || ''}`;
-            return /pickleball-tamdiephub-mlp1/i.test(links) && !/[?&]giai=/i.test(links);
+            if (!/pickleball-tamdiephub-mlp1/i.test(links) || /[?&]giai=/i.test(links)) return false;
+            const title = normalizeSearchText(ev?.title || '');
+            return /mlp/.test(title) && /tam diep/.test(title) && /tour/.test(title);
+        }
+
+        function isGenericMlpLink(url) {
+            return /pickleball-tamdiephub-mlp1/i.test(url || '') && !/[?&]giai=/i.test(url || '');
         }
 
         function getEventMlpBaseUrl(ev) {
@@ -3799,7 +3808,7 @@
 
         function renderEventQuickLinksHtml(ev, compact = false) {
             const hasZalo = Boolean(ev.zaloLink);
-            const hasApp = Boolean(ev.appLink);
+            const hasApp = Boolean(ev.appLink) && !(isGenericMlpLink(ev.appLink) && !isLegacyMlpEvent(ev));
 
             const padCls = compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs';
             return `
@@ -3827,7 +3836,9 @@
         const MLP_REGISTER_URL = 'https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky';
 
         function getEventRegisterUrl(ev) {
-            return normalizeSafeUrl(ev?.registerUrl) || getEventOpsUrl(ev, '#dang-ky');
+            const url = normalizeSafeUrl(ev?.registerUrl);
+            if (!url || (isGenericMlpLink(url) && !isLegacyMlpEvent(ev))) return getEventOpsUrl(ev, '#dang-ky');
+            return url;
         }
 
         // Ảnh banner luôn hiện trọn vẹn: nền mờ cùng ảnh + ảnh chính "contain"
@@ -3899,7 +3910,7 @@
             const opsLink = `<a href="${escapeHtml(getEventOpsUrl(ev))}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#E8562A] hover:underline inline-flex items-center gap-1">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Lịch thi đấu & tỷ số</span>
             </a>`;
-            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev)) return opsLink;
+            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev) || (isGenericMlpLink(ev.appLink) && !isLegacyMlpEvent(ev))) return opsLink;
             return `<span class="inline-flex flex-wrap items-center gap-3">` + opsLink + `<a href="${escapeHtml(ev.appLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-td-dark hover:underline inline-flex items-center gap-1">
                 <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ứng dụng điều hành</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
             </a></span>`;
