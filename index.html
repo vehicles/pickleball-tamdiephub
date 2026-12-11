@@ -266,9 +266,11 @@
                 <button type="button" onclick="goToHubSection('section-ranking')" id="navRanking" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap bg-td text-white transition-all duration-300">
                     Bảng Xếp Hạng
                 </button>
-                <button type="button" onclick="goToHubSection('section-events')" id="navEvents" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-gray-700 hover:bg-gray-100 transition-all duration-300">
-                    Sự Kiện
-                </button>
+                <a href="#" onclick="event.preventDefault(); goToHubSection('section-events')" id="navEvents" title="Sự kiện: thư mời, đăng ký, lịch thi đấu" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-gray-700 hover:bg-gray-100 transition-all duration-300 inline-flex items-center gap-1.5">
+                    <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                    <span>Sự kiện</span>
+                    <span data-mlp-live-pill class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black normal-case tracking-normal">● LIVE</span>
+                </a>
                 <button type="button" data-btc-only style="display:none" onclick="goToHubSection('section-pending-public')" id="navPending" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-gray-700 hover:bg-gray-100 transition-all duration-300 inline-flex items-center gap-1.5">
                     <span>Chờ Duyệt</span>
                     <span id="headerPendingBadge" class="px-1.5 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800">0</span>
@@ -276,11 +278,6 @@
                 <button type="button" onclick="goToHubSection('section-committee')" id="navCommittee" class="hidden px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-gray-700 hover:bg-gray-100 transition-all duration-300">
                     Ban Chuyên Môn
                 </button>
-                <a href="#" onclick="event.preventDefault(); goToHubSection('section-events')" id="navMlp" title="Các giải đấu: thư mời, đăng ký, lịch thi đấu" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-[#FF6B35] hover:bg-orange-50 transition-all duration-300 inline-flex items-center gap-1.5">
-                    <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-                    <span>Giải đấu</span>
-                    <span data-mlp-live-pill class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black normal-case tracking-normal">● LIVE</span>
-                </a>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -310,10 +307,10 @@
                 <i data-lucide="trophy" class="w-4 h-4 text-td"></i>
                 <span>Bảng xếp hạng</span>
             </button>
-            <button type="button" onclick="goToHubSection('section-events'); closeMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-bold text-gray-800 hover:bg-gray-100 flex items-center gap-2.5 transition">
+            <a href="#" onclick="event.preventDefault(); goToHubSection('section-events'); closeMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-bold text-gray-800 hover:bg-gray-100 flex items-center gap-2.5 transition">
                 <i data-lucide="calendar-days" class="w-4 h-4 text-td"></i>
                 <span>Sự kiện</span>
-            </button>
+            </a>
             <button type="button" data-btc-only style="display:none" onclick="goToHubSection('section-pending-public'); closeMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-bold text-gray-800 hover:bg-gray-100 flex items-center justify-between transition">
                 <span class="flex items-center gap-2.5">
                     <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
@@ -321,10 +318,6 @@
                 </span>
                 <span id="mobilePendingBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">0</span>
             </button>
-            <a href="#" onclick="event.preventDefault(); goToHubSection('section-events')" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-[#FF6B35] hover:bg-orange-50 flex items-center gap-2.5 transition">
-                <i data-lucide="trophy" class="w-4 h-4"></i>
-                <span>Giải đấu</span>
-            </a>
             <a href="#" data-live-event-link class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-rose-700 hover:bg-rose-50 flex items-center justify-between transition">
                 <span class="flex items-center gap-2.5">
                     <i data-lucide="radio" class="w-4 h-4"></i>
@@ -2197,7 +2190,7 @@
             if (!navHome || !navRanking || !navEvents || !navPending) return;
             navHome.className = sectionId === 'hero-top' ? activeCls : inactiveCls;
             navRanking.className = sectionId === 'section-ranking' ? activeCls : inactiveCls;
-            navEvents.className = sectionId === 'section-events' ? activeCls : inactiveCls;
+            navEvents.className = (sectionId === 'section-events' ? activeCls : inactiveCls) + ' inline-flex items-center gap-1.5';
             // giữ display:none (khách) khi đổi class
             navPending.className = sectionId === 'section-pending-public'
                 ? activeCls + ' inline-flex items-center gap-1.5'
