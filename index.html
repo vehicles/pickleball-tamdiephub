@@ -3727,14 +3727,26 @@
             showToast(`🗑️ Đã xóa sự kiện "${ev.title}".`, 'info');
         }
 
+        // Trang điều hành riêng của từng sự kiện (chia bảng, nhánh đấu, lịch, tỷ số trực tiếp)
+        function getEventOpsUrl(ev) {
+            return `dieu-hanh.html?giai=${encodeURIComponent(ev.id)}`;
+        }
+
+        function renderEventOpsLinkHtml(ev, padCls = 'px-3.5 py-2 text-xs') {
+            return `<a href="${escapeHtml(getEventOpsUrl(ev))}" class="${padCls} rounded-full bg-[#FF6B35] hover:bg-[#e85d2a] text-white font-extrabold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                        <span>Lịch thi đấu & tỷ số</span>
+                    </a>`;
+        }
+
         function renderEventQuickLinksHtml(ev, compact = false) {
             const hasZalo = Boolean(ev.zaloLink);
             const hasApp = Boolean(ev.appLink);
-            if (!hasZalo && !hasApp) return '';
 
             const padCls = compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs';
             return `
                 <div class="flex flex-wrap items-center gap-2 pt-1">
+                    ${renderEventOpsLinkHtml(ev, padCls)}
                     ${hasZalo ? `
                     <a href="${escapeHtml(ev.zaloLink)}" target="_blank" rel="noopener noreferrer" class="${padCls} rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-extrabold inline-flex items-center gap-1.5 transition">
                         <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -3809,6 +3821,9 @@
             const regCount = ev.registrations.length;
             return `
                 <div class="flex flex-wrap items-center gap-1.5">
+                    <a href="${escapeHtml(getEventOpsUrl(ev))}" class="px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold inline-flex items-center gap-1 transition">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Điều hành</span>
+                    </a>
                     <button type="button" onclick="openEditEventModal('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold inline-flex items-center gap-1 transition">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Sửa</span>
                     </button>
@@ -3823,10 +3838,13 @@
         }
 
         function renderEventAppLinkHtml(ev) {
-            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev)) return '';
-            return `<a href="${escapeHtml(ev.appLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-td-dark hover:underline inline-flex items-center gap-1">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ứng dụng điều hành</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+            const opsLink = `<a href="${escapeHtml(getEventOpsUrl(ev))}" class="text-xs font-bold text-[#E8562A] hover:underline inline-flex items-center gap-1">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Lịch thi đấu & tỷ số</span>
             </a>`;
+            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev)) return opsLink;
+            return `<span class="inline-flex flex-wrap items-center gap-3">` + opsLink + `<a href="${escapeHtml(ev.appLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-td-dark hover:underline inline-flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ứng dụng điều hành</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+            </a></span>`;
         }
 
         function renderHeroFeaturedEvent() {
