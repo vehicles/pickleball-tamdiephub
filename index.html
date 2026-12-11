@@ -276,9 +276,9 @@
                 <button type="button" onclick="goToHubSection('section-committee')" id="navCommittee" class="hidden px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-gray-700 hover:bg-gray-100 transition-all duration-300">
                     Ban Chuyên Môn
                 </button>
-                <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/" id="navMlp" title="Trang giải MLP Tam Điệp Tour 2026: thư mời, đăng ký, lịch thi đấu" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-[#FF6B35] hover:bg-orange-50 transition-all duration-300 inline-flex items-center gap-1.5">
+                <a href="#" onclick="event.preventDefault(); goToHubSection('section-events')" id="navMlp" title="Các giải đấu: thư mời, đăng ký, lịch thi đấu" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide whitespace-nowrap text-[#FF6B35] hover:bg-orange-50 transition-all duration-300 inline-flex items-center gap-1.5">
                     <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-                    <span>Giải MLP 2026</span>
+                    <span>Giải đấu</span>
                     <span data-mlp-live-pill class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black normal-case tracking-normal">● LIVE</span>
                 </a>
             </nav>
@@ -321,14 +321,14 @@
                 </span>
                 <span id="mobilePendingBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">0</span>
             </button>
-            <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-[#FF6B35] hover:bg-orange-50 flex items-center gap-2.5 transition">
+            <a href="#" onclick="event.preventDefault(); goToHubSection('section-events')" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-[#FF6B35] hover:bg-orange-50 flex items-center gap-2.5 transition">
                 <i data-lucide="trophy" class="w-4 h-4"></i>
-                <span>Giải MLP Tam Điệp 2026</span>
+                <span>Giải đấu</span>
             </a>
-            <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#truc-tiep" class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-rose-700 hover:bg-rose-50 flex items-center justify-between transition">
+            <a href="#" data-live-event-link class="w-full text-left px-4 py-2.5 rounded-full text-sm font-extrabold text-rose-700 hover:bg-rose-50 flex items-center justify-between transition">
                 <span class="flex items-center gap-2.5">
                     <i data-lucide="radio" class="w-4 h-4"></i>
-                    <span>Xem trực tiếp giải MLP</span>
+                    <span>Xem trực tiếp</span>
                 </span>
                 <span data-mlp-live-pill class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black">● LIVE</span>
             </a>
@@ -431,7 +431,7 @@
                         <i data-lucide="user-plus" class="w-5 h-5"></i>
                         <span class="whitespace-nowrap">Đăng ký chấm trình</span>
                     </button>
-                    <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#truc-tiep" id="heroLiveBtn" title="Xem tỷ số trực tiếp giải MLP Tam Điệp Tour 2026" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
+                    <a href="#" data-live-event-link id="heroLiveBtn" title="Xem tỷ số trực tiếp giải đang diễn ra" class="px-5 py-3 rounded-full glass-pill hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 transition-all duration-300">
                         <span data-mlp-live-dot class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true"></span>
                         <i data-lucide="radio" class="w-4 h-4 text-amber-300"></i>
                         <span>Xem trực tiếp</span>
@@ -975,8 +975,7 @@
                     <button type="button" onclick="goToHubSection('section-events')" class="text-left text-teal-50 hover:text-amber-300 transition">• Sự kiện & Giải đấu</button>
                     <button type="button" onclick="openPlayerRequestEditModal('')" class="text-left text-teal-50 hover:text-amber-300 transition">• Yêu cầu sửa hồ sơ</button>
                     <button type="button" onclick="navigateToPage('register')" class="text-left text-teal-50 hover:text-amber-300 transition">• Đăng ký</button>
-                    <a href="https://vehicles.github.io/pickleball-tamdiephub-mlp1/" class="text-left text-amber-200 hover:text-amber-300 font-bold transition">• Giải MLP Tam Điệp Tour 2026 →</a>
-                </div>
+                                    </div>
             </div>
 
             <div class="space-y-2 text-xs">
@@ -1343,7 +1342,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[#FF6B35] mb-1">📝 Link trang đăng ký thi đấu (để trống = trang MLP)</label>
-                        <input id="evRegisterUrlInput" type="url" placeholder="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
+                        <input id="evRegisterUrlInput" type="url" placeholder="Để trống: tự dùng trang đăng ký riêng của giải này" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
                     </div>
 
                     <div>
@@ -1465,7 +1464,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[#FF6B35] mb-1">📝 Link trang đăng ký thi đấu (để trống = trang MLP)</label>
-                        <input id="editEvRegisterUrlInput" type="url" placeholder="https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
+                        <input id="editEvRegisterUrlInput" type="url" placeholder="Để trống: tự dùng trang đăng ký riêng của giải này" class="w-full px-3.5 py-2 rounded-xl border border-orange-200 bg-white text-sm focus:outline-none focus:border-[#FF6B35]">
                     </div>
 
                     <div>
@@ -1747,9 +1746,31 @@
 
         // Nút "Xem trực tiếp": hỏi nhanh dữ liệu giải MLP (chỉ đọc) để hiện chấm LIVE khi đang có trận.
         // Logic giống trang MLP: trận isLive và chưa đội nào chạm điểm kết thúc.
-        const MLP_STATE_PATH = 'mlp_tam_diep_cup_v5';
+        function getLiveFeaturedEvent() {
+            const events = (appState.events || []).map(normalizeEvent);
+            return events.find(ev => ev.status !== 'Đã hoàn thành') || events[0] || null;
+        }
+
+        function updateLiveEventLinks() {
+            const ev = getLiveFeaturedEvent();
+            document.querySelectorAll('[data-live-event-link]').forEach(a => {
+                if (ev) {
+                    a.href = getEventOpsUrl(ev, '#truc-tiep');
+                    a.target = '_blank'; a.rel = 'noopener noreferrer';
+                    a.onclick = null;
+                } else {
+                    a.href = '#'; a.removeAttribute('target');
+                    a.onclick = (e) => { e.preventDefault(); goToHubSection('section-events'); };
+                }
+            });
+        }
+
         async function refreshMlpLiveIndicator() {
             if (document.hidden) return;
+            updateLiveEventLinks();
+            const ev = getLiveFeaturedEvent();
+            if (!ev) return;
+            const MLP_STATE_PATH = `mlp_giai/${encodeURIComponent(ev.id)}/cup`;
             try {
                 const base = FIREBASE_CONFIG.databaseURL;
                 const [matchesRaw, targetRaw] = await Promise.all([
@@ -3777,9 +3798,13 @@
 
         // Mỗi sự kiện có một trang MLP riêng: <trang MLP>?giai=<mã sự kiện> (thư mời, đăng ký, duyệt, chia đội, điều hành).
         // Sự kiện cũ có link đăng ký / ứng dụng trỏ thẳng về trang MLP (không có ?giai=) vẫn dùng trang cũ.
+        // Mọi sự kiện (kể cả MLP Tour) luôn có trang riêng ?giai=<mã sự kiện>; link MLP chung không dùng nữa.
         function isLegacyMlpEvent(ev) {
-            const links = `${ev?.registerUrl || ''} ${ev?.appLink || ''}`;
-            return /pickleball-tamdiephub-mlp1/i.test(links) && !/[?&]giai=/i.test(links);
+            return false;
+        }
+
+        function isGenericMlpLink(url) {
+            return /pickleball-tamdiephub-mlp1/i.test(url || '') && !/[?&]giai=/i.test(url || '');
         }
 
         function getEventMlpBaseUrl(ev) {
@@ -3799,7 +3824,7 @@
 
         function renderEventQuickLinksHtml(ev, compact = false) {
             const hasZalo = Boolean(ev.zaloLink);
-            const hasApp = Boolean(ev.appLink);
+            const hasApp = Boolean(ev.appLink) && !(isGenericMlpLink(ev.appLink) && !isLegacyMlpEvent(ev));
 
             const padCls = compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs';
             return `
@@ -3824,10 +3849,11 @@
         // =====================================================================
         // SỰ KIỆN: đăng ký chuyển sang trang MLP, nút Nhóm Zalo, ảnh không bị cắt
         // =====================================================================
-        const MLP_REGISTER_URL = 'https://vehicles.github.io/pickleball-tamdiephub-mlp1/#dang-ky';
 
         function getEventRegisterUrl(ev) {
-            return normalizeSafeUrl(ev?.registerUrl) || getEventOpsUrl(ev, '#dang-ky');
+            const url = normalizeSafeUrl(ev?.registerUrl);
+            if (!url || (isGenericMlpLink(url) && !isLegacyMlpEvent(ev))) return getEventOpsUrl(ev, '#dang-ky');
+            return url;
         }
 
         // Ảnh banner luôn hiện trọn vẹn: nền mờ cùng ảnh + ảnh chính "contain"
@@ -3899,7 +3925,7 @@
             const opsLink = `<a href="${escapeHtml(getEventOpsUrl(ev))}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#E8562A] hover:underline inline-flex items-center gap-1">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i><span>Lịch thi đấu & tỷ số</span>
             </a>`;
-            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev)) return opsLink;
+            if (!ev.appLink || ev.appLink === getEventRegisterUrl(ev) || (isGenericMlpLink(ev.appLink) && !isLegacyMlpEvent(ev))) return opsLink;
             return `<span class="inline-flex flex-wrap items-center gap-3">` + opsLink + `<a href="${escapeHtml(ev.appLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-td-dark hover:underline inline-flex items-center gap-1">
                 <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Ứng dụng điều hành</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
             </a></span>`;
@@ -3907,6 +3933,7 @@
 
         function renderHeroFeaturedEvent() {
             const container = document.getElementById('heroFeaturedEventContainer');
+            updateLiveEventLinks();
             if (!container) return;
 
             const events = (appState.events || []).map(normalizeEvent);
@@ -4366,11 +4393,7 @@
                     : renderEmptyStateHtml({
                         icon: 'calendar-days',
                         title: 'Chưa có sự kiện nào được đăng',
-                        desc: 'Giải MLP Tam Điệp Tour 2026 đang có trang riêng: xem thư mời, đăng ký VĐV và lịch thi đấu tại đó.',
-                        actionsHtml: `
-                            <a href="${MLP_HOME_URL}" class="px-5 py-2.5 rounded-full bg-[#FF6B35] hover:bg-[#e85a27] text-white text-sm font-extrabold inline-flex items-center gap-2 transition">
-                                <i data-lucide="trophy" class="w-4 h-4"></i><span>Xem giải MLP Tam Điệp 2026</span>
-                            </a>`
+                        desc: 'Khi BTC tạo sự kiện, mỗi giải sẽ có trang riêng: thư mời, đăng ký VĐV và lịch thi đấu.'
                     });
                 return;
             }
@@ -5173,6 +5196,8 @@
             ensureFirestoreReady();
             refreshMlpLiveIndicator();
             setInterval(refreshMlpLiveIndicator, 30000);
+            // Link #su-kien (vd. từ trang MLP chung cũ) → cuộn tới danh sách giải đấu
+            if (location.hash === '#su-kien') setTimeout(() => goToHubSection('section-events'), 400);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMlpLiveIndicator(); });
             // Phòng khi mạng chậm/mất: sau 10 giây thôi hiện khung "đang tải", chuyển sang trạng thái trống thật
             setTimeout(() => {
