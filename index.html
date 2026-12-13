@@ -1874,6 +1874,32 @@
             } catch (e) {}
         }
 
+        // Ghi Firebase; nếu Rules cũ chưa cho trường consent/consentAt (NĐ 13/2023) thì ghi lại không kèm 2 trường này
+        async function rtdbUpdateConsentSafe(updates) {
+            try {
+                return await rtdbUpdate(rtdbRef(rtdb), updates);
+            } catch (err) {
+                const code = String((err && (err.code || err.message)) || '').toUpperCase();
+                if (!code.includes('PERMISSION')) throw err;
+                let changed = false;
+                const retry = {};
+                Object.keys(updates).forEach((k) => {
+                    const v = updates[k];
+                    if (v && typeof v === 'object' && !Array.isArray(v) && ('consent' in v || 'consentAt' in v)) {
+                        const copy = { ...v };
+                        delete copy.consent;
+                        delete copy.consentAt;
+                        retry[k] = copy;
+                        changed = true;
+                    } else {
+                        retry[k] = v;
+                    }
+                });
+                if (!changed) throw err;
+                return await rtdbUpdate(rtdbRef(rtdb), retry);
+            }
+        }
+
         function sanitizeRecord(obj) {
             if (Array.isArray(obj)) {
                 return obj.map(sanitizeRecord);
@@ -2638,7 +2664,7 @@
                 updates[`${PLAYER_PHONES_PATH}/${cleanPlayer.id}`] = phone;
             }
             try {
-                await rtdbUpdate(rtdbRef(rtdb), updates);
+                await rtdbUpdateConsentSafe(updates);
                 return true;
             } catch (err) {
                 warnRemoteSaveFailed(err);
@@ -2763,7 +2789,7 @@
             });
 
             try {
-                await rtdbUpdate(rtdbRef(rtdb), updates);
+                await rtdbUpdateConsentSafe(updates);
                 return true;
             } catch (err) {
                 warnRemoteSaveFailed(err);
@@ -2794,7 +2820,7 @@
             const updates = { [`${EVENTS_COL}/${eventId}/registrations/${entry.id}`]: stripPhone(cleanReg) };
             if (phone) updates[`${REG_PHONES_PATH}/${eventId}/${entry.id}`] = phone;
             try {
-                await rtdbUpdate(rtdbRef(rtdb), updates);
+                await rtdbUpdateConsentSafe(updates);
                 return true;
             } catch (err) {
                 warnRemoteSaveFailed(err);
@@ -3055,6 +3081,8 @@
                 notes: document.getElementById('regNotes').value.trim() || 'Hồ sơ đăng ký qua cổng Tam Điệp PickleHub.',
                 note: document.getElementById('regNotes').value.trim() || 'Hồ sơ đăng ký qua cổng Tam Điệp PickleHub.',
                 avatar: pendingAvatarBase64 || '',
+                consent: true,          // Đồng ý dữ liệu cá nhân & hình ảnh (NĐ 13/2023)
+                consentAt: Date.now(),
                 status: autoApprove ? 'approved' : 'pending',
                 createdAt: new Date().toISOString(),
                 updatedAt: Date.now(),
@@ -4921,6 +4949,8 @@
                 category: document.getElementById('eventPageCategory').value,
                 name: vdv1Name,
                 phone: document.getElementById('eventPagePhone').value.trim(),
+                consent: true,          // Đồng ý dữ liệu cá nhân (NĐ 13/2023)
+                consentAt: Date.now(),
                 score: vdv1Score,
                 club: document.getElementById('eventPageClub').value,
                 partnerName: partnerName,
