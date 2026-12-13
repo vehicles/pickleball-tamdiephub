@@ -818,6 +818,11 @@
                     </div>
                 </div>
 
+                <label for="regConsent" class="flex items-start gap-3 p-3 rounded-2xl bg-teal-50/60 border border-teal-100 text-xs sm:text-sm text-slate-700 leading-relaxed cursor-pointer">
+                    <input type="checkbox" id="regConsent" required class="mt-0.5 w-5 h-5 shrink-0 accent-teal-700">
+                    <span>Tôi đồng ý để Ban Tổ Chức Tam Điệp PickleHub dùng <strong>số điện thoại</strong> để liên hệ (không hiển thị công khai), và hiển thị công khai <strong>họ tên, CLB, ảnh chân dung, điểm trình</strong> trên bảng xếp hạng, trang giải và màn hình/livestream tại sự kiện (theo Nghị định 13/2023/NĐ-CP).</span>
+                </label>
+
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
                     <button type="button" onclick="goToHubSection('section-ranking')" class="px-4 py-2.5 rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-bold text-xs sm:text-sm transition">
                         ← Hủy & Quay lại BXH
@@ -912,6 +917,11 @@
                         </div>
                     </div>
                 </div>
+
+                <label for="eventPageConsent" class="flex items-start gap-3 p-3 rounded-2xl bg-teal-50/60 border border-teal-100 text-xs sm:text-sm text-slate-700 leading-relaxed cursor-pointer">
+                    <input type="checkbox" id="eventPageConsent" required class="mt-0.5 w-5 h-5 shrink-0 accent-teal-700">
+                    <span>Tôi xác nhận các VĐV trong cặp đồng ý để Ban Tổ Chức dùng <strong>số điện thoại</strong> để liên hệ về giải (không hiển thị công khai), và hiển thị công khai <strong>họ tên, ảnh, điểm trình</strong> trên danh sách đăng ký, bảng thi đấu và màn hình/livestream (theo Nghị định 13/2023/NĐ-CP).</span>
+                </label>
 
                 <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
                     <button type="button" onclick="goToHubSection('section-events')" class="px-4 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">Quay lại sự kiện</button>
@@ -3007,6 +3017,11 @@
             const submitBtn = document.getElementById('btnSubmitRegistration');
             if (submitBtn) submitBtn.disabled = true;
 
+            if (!document.getElementById('regConsent')?.checked) {
+                showToast('⚠️ Vui lòng tick đồng ý về việc sử dụng thông tin cá nhân và hình ảnh.');
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
             const name = document.getElementById('regFullName').value.trim();
             const phone = document.getElementById('regPhone').value.trim();
             if (!name || !phone) {
@@ -4883,6 +4898,10 @@
             const rawEv = (appState.events || []).find(x => String(x.id) === String(eventId));
             if (!rawEv) return;
 
+            if (!document.getElementById('eventPageConsent')?.checked) {
+                showToast('⚠️ Vui lòng tick đồng ý về việc sử dụng thông tin cá nhân.');
+                return;
+            }
             const btn = document.getElementById('btnSubmitEventPageReg');
             if (btn) btn.disabled = true;
 
@@ -4920,6 +4939,7 @@
 
             document.getElementById('eventPageName').value = '';
             document.getElementById('eventPagePhone').value = '';
+            const pc = document.getElementById('eventPageConsent'); if (pc) pc.checked = false;
             document.getElementById('eventPagePartner').value = '';
             document.getElementById('eventPagePartnerScore').value = '';
             document.getElementById('eventPageNote').value = '';
