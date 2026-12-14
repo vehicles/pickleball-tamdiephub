@@ -307,8 +307,9 @@
                     <span id="headerBtcDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                 </button>
 
-                <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-800 transition-all duration-300" aria-label="Mở menu">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-controls="mobileMenuDrawer" aria-expanded="false" class="lg:hidden p-2.5 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-800 transition-all duration-300" aria-label="Mở menu">
+                    <span id="mobile-menu-icon-open" class="block"><i data-lucide="menu" class="w-5 h-5"></i></span>
+                    <span id="mobile-menu-icon-close" class="hidden"><i data-lucide="x" class="w-5 h-5"></i></span>
                 </button>
             </div>
         </div>
@@ -2952,12 +2953,21 @@
             lucide.createIcons();
         }
 
-        function toggleMobileMenu() {
-            document.getElementById('mobileMenuDrawer').classList.toggle('hidden');
+        function setMobileMenuOpen(open) {
+            document.getElementById('mobileMenuDrawer')?.classList.toggle('hidden', !open);
+            const btn = document.getElementById('mobile-menu-btn');
+            if (btn) {
+                btn.setAttribute('aria-expanded', String(open));
+                btn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+            }
+            document.getElementById('mobile-menu-icon-open')?.classList.toggle('hidden', open);
+            document.getElementById('mobile-menu-icon-close')?.classList.toggle('hidden', !open);
         }
-
+        function toggleMobileMenu() {
+            setMobileMenuOpen(document.getElementById('mobileMenuDrawer')?.classList.contains('hidden'));
+        }
         function closeMobileMenu() {
-            document.getElementById('mobileMenuDrawer').classList.add('hidden');
+            setMobileMenuOpen(false);
         }
 
         function applyRoleVisibility() {
