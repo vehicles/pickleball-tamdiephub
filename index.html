@@ -155,8 +155,7 @@
         }
 
         .parallax-fg {
-            will-change: transform;
-            transition: transform 0.12s var(--ease-smooth);
+            transform: none;
         }
 
         .card-elevated {
@@ -1318,6 +1317,42 @@
                     <input id="evLocationInput" type="text" required value="Trung Tâm Pickleball Tam Điệp - 301 Quang Trung" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
                 </div>
 
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Link bản đồ tới sân (Google Maps)</label>
+                    <input id="evMapLinkInput" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    <p class="text-[11px] text-gray-500 mt-1">Mở Google Maps → tìm sân → Chia sẻ → Sao chép đường liên kết rồi dán vào đây. Để trống: trang tự tìm theo địa điểm.</p>
+                </div>
+
+                <!-- Đăng ký, trình tối đa, liên hệ BTC: hiện trên hero sự kiện -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-amber-900">Đăng ký & liên hệ (hiện trên trang chủ)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Hạn chót đăng ký</label>
+                            <input id="evRegDeadlineInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Số VĐV tối đa</label>
+                            <input id="evMaxSlotsInput" type="number" min="0" max="999" step="1" placeholder="VD 24 · trống = không giới hạn" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Trình tối đa (mỗi VĐV)</label>
+                            <input id="evMaxRatingInput" type="number" min="1.5" max="10" step="0.01" placeholder="VD 2.80" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Người liên hệ BTC</label>
+                            <input id="evContactNameInput" type="text" maxlength="60" placeholder="VD Anh Tuấn" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">SĐT liên hệ (hiện công khai)</label>
+                            <input id="evContactPhoneInput" type="tel" inputmode="tel" maxlength="15" placeholder="09xx xxx xxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-500">Đếm ngược lấy theo ô Ngày thi đấu, ghi dạng <strong>28/12/2026 - 7h00</strong>. Số VĐV đã đăng ký tự đếm từ trang giải.</p>
+                </div>
+
                 <!-- KHỐI THÔNG TIN ĐIỀU HÀNH & LIÊN KẾT HIỂN THỊ TRỰC TIẾP TRÊN BANNER -->
                 <div class="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 space-y-3">
                     <div class="text-xs font-black uppercase tracking-wider text-td-dark flex items-center gap-1.5">
@@ -1423,6 +1458,42 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">Địa điểm cụm sân *</label>
                     <input id="editEvLocationInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Link bản đồ tới sân (Google Maps)</label>
+                    <input id="editEvMapLinkInput" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                    <p class="text-[11px] text-gray-500 mt-1">Mở Google Maps → tìm sân → Chia sẻ → Sao chép đường liên kết rồi dán vào đây. Để trống: trang tự tìm theo địa điểm.</p>
+                </div>
+
+                <!-- Đăng ký, trình tối đa, liên hệ BTC: hiện trên hero sự kiện -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-amber-900">Đăng ký & liên hệ (hiện trên trang chủ)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Hạn chót đăng ký</label>
+                            <input id="editEvRegDeadlineInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Số VĐV tối đa</label>
+                            <input id="editEvMaxSlotsInput" type="number" min="0" max="999" step="1" placeholder="VD 24 · trống = không giới hạn" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Trình tối đa (mỗi VĐV)</label>
+                            <input id="editEvMaxRatingInput" type="number" min="1.5" max="10" step="0.01" placeholder="VD 2.80" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Người liên hệ BTC</label>
+                            <input id="editEvContactNameInput" type="text" maxlength="60" placeholder="VD Anh Tuấn" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">SĐT liên hệ (hiện công khai)</label>
+                            <input id="editEvContactPhoneInput" type="tel" inputmode="tel" maxlength="15" placeholder="09xx xxx xxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold focus:outline-none focus:border-td">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-500">Đếm ngược lấy theo ô Ngày thi đấu, ghi dạng <strong>28/12/2026 - 7h00</strong>. Số VĐV đã đăng ký tự đếm từ trang giải.</p>
                 </div>
 
                 <!-- KHỐI THÔNG TIN ĐIỀU HÀNH & LIÊN KẾT HIỂN THỊ TRỰC TIẾP TRÊN BANNER -->
@@ -1770,6 +1841,12 @@
                 const matches = Array.isArray(matchesRaw) ? matchesRaw : Object.values(matchesRaw || {});
                 const liveCount = matches.filter(m => m && m.isLive && Number(m.scoreA) < target && Number(m.scoreB) < target).length;
                 document.querySelectorAll('[data-mlp-live-pill], [data-mlp-live-dot]').forEach(el => el.classList.toggle('hidden', liveCount === 0));
+                document.querySelectorAll('[data-hero-live]').forEach(el => {
+                    el.classList.toggle('hidden', liveCount === 0);
+                    el.classList.toggle('flex', liveCount > 0);
+                    const t = el.querySelector('[data-hero-live-text]');
+                    if (t) t.textContent = `${liveCount} trận đang LIVE`;
+                });
                 document.querySelectorAll('[data-mlp-live-count]').forEach(el => {
                     el.classList.toggle('hidden', liveCount === 0);
                     el.textContent = `${liveCount} trận LIVE`;
@@ -2133,7 +2210,7 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                pendingEventBannerBase64 = await compressImageDataUrl(e.target.result, 640, 0.65);
+                pendingEventBannerBase64 = await compressImageDataUrl(e.target.result, 1280, 0.85);
                 if (pendingEventBannerBase64) {
                     document.getElementById('evBannerPreviewImg').src = pendingEventBannerBase64;
                     document.getElementById('evBannerPreviewWrap').classList.remove('hidden');
@@ -2251,9 +2328,8 @@
             if (bg) {
                 bg.style.transform = `translate3d(0, ${clamped * 0.25}px, 0) scale(${1 + clamped * 0.0002})`;
             }
-            if (fg) {
-                fg.style.transform = `translate3d(0, ${clamped * -0.08}px, 0)`;
-            }
+            // Không dịch khối chữ / thẻ sự kiện theo cuộn: dịch lẻ pixel làm chữ và ảnh bị mờ
+            if (fg) fg.style.transform = '';
         }
 
         window.addEventListener('scroll', handleScrollEffects, { passive: true });
@@ -2396,6 +2472,12 @@
                 location: ev?.location || 'Tam Điệp, Ninh Bình',
                 prizeInfo: ev?.prizeInfo || '',
                 zaloLink: normalizeSafeUrl(ev?.zaloLink),
+                mapLink: normalizeSafeUrl(ev?.mapLink),
+                regDeadline: /^\d{4}-\d{2}-\d{2}$/.test(String(ev?.regDeadline || '')) ? ev.regDeadline : '',
+                maxSlots: Math.max(0, Math.min(999, parseInt(ev?.maxSlots, 10) || 0)),
+                maxRating: (() => { const v = parseFloat(String(ev?.maxRating ?? '').replace(',', '.')); return Number.isFinite(v) && v >= 1.5 && v <= 10 ? Math.round(v * 100) / 100 : 0; })(),
+                contactName: String(ev?.contactName || '').trim().slice(0, 60),
+                contactPhone: String(ev?.contactPhone || '').replace(/[^\d+ .]/g, '').trim().slice(0, 15),
                 appLink: normalizeSafeUrl(ev?.appLink),
                 registerUrl: normalizeSafeUrl(ev?.registerUrl),
                 description: ev?.description || '',
@@ -3687,6 +3769,12 @@
                 date: document.getElementById('evDateInput').value.trim(),
                 format: document.getElementById('evFormatInput').value.trim(),
                 location: document.getElementById('evLocationInput').value.trim(),
+                mapLink: (document.getElementById('evMapLinkInput')?.value || '').trim(),
+                regDeadline: (document.getElementById('evRegDeadlineInput')?.value || '').trim(),
+                maxSlots: (document.getElementById('evMaxSlotsInput')?.value || '').trim(),
+                maxRating: (document.getElementById('evMaxRatingInput')?.value || '').trim(),
+                contactName: (document.getElementById('evContactNameInput')?.value || '').trim(),
+                contactPhone: (document.getElementById('evContactPhoneInput')?.value || '').trim(),
                 prizeInfo: (document.getElementById('evPrizeInput')?.value || '').trim(),
                 zaloLink: (document.getElementById('evZaloLinkInput')?.value || '').trim(),
                 appLink: (document.getElementById('evAppLinkInput')?.value || '').trim(),
@@ -3721,6 +3809,12 @@
             document.getElementById('editEvStatusInput').value = ev.status || 'Đang mở đăng ký';
             document.getElementById('editEvFormatInput').value = ev.format || '';
             document.getElementById('editEvLocationInput').value = ev.location || '';
+            document.getElementById('editEvMapLinkInput').value = ev.mapLink || '';
+            document.getElementById('editEvRegDeadlineInput').value = ev.regDeadline || '';
+            document.getElementById('editEvMaxSlotsInput').value = ev.maxSlots || '';
+            document.getElementById('editEvMaxRatingInput').value = ev.maxRating ? ev.maxRating.toFixed(2) : '';
+            document.getElementById('editEvContactNameInput').value = ev.contactName || '';
+            document.getElementById('editEvContactPhoneInput').value = ev.contactPhone || '';
             document.getElementById('editEvPrizeInput').value = ev.prizeInfo || '';
             document.getElementById('editEvZaloLinkInput').value = ev.zaloLink || '';
             document.getElementById('editEvAppLinkInput').value = ev.appLink || '';
@@ -3752,7 +3846,7 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                editingEventBannerBase64 = await compressImageDataUrl(e.target.result, 640, 0.65);
+                editingEventBannerBase64 = await compressImageDataUrl(e.target.result, 1280, 0.85);
                 syncEditEventBannerPreview(editingEventBannerBase64);
             };
             reader.readAsDataURL(file);
@@ -3781,6 +3875,12 @@
                 status: document.getElementById('editEvStatusInput').value,
                 format: document.getElementById('editEvFormatInput').value.trim(),
                 location: document.getElementById('editEvLocationInput').value.trim(),
+                mapLink: (document.getElementById('editEvMapLinkInput')?.value || '').trim(),
+                regDeadline: (document.getElementById('editEvRegDeadlineInput')?.value || '').trim(),
+                maxSlots: (document.getElementById('editEvMaxSlotsInput')?.value || '').trim(),
+                maxRating: (document.getElementById('editEvMaxRatingInput')?.value || '').trim(),
+                contactName: (document.getElementById('editEvContactNameInput')?.value || '').trim(),
+                contactPhone: (document.getElementById('editEvContactPhoneInput')?.value || '').trim(),
                 prizeInfo: document.getElementById('editEvPrizeInput').value.trim(),
                 zaloLink: document.getElementById('editEvZaloLinkInput').value.trim(),
                 appLink: document.getElementById('editEvAppLinkInput').value.trim(),
@@ -3847,6 +3947,157 @@
                         <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
                         <span>Lịch thi đấu & tỷ số</span>
                     </a>`;
+        }
+
+        // Link chỉ đường tới sân: BTC dán link Google Maps; chưa có thì tìm theo địa điểm
+        function getEventMapUrl(ev) {
+            if (ev?.mapLink) return ev.mapLink;
+            const place = String(ev?.location || '').trim();
+            if (!place) return '';
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/tam đi[eệ]p/i.test(place) ? place : place + ', Tam Điệp, Ninh Bình')}`;
+        }
+
+        function renderEventMapLinkHtml(ev) {
+            const url = getEventMapUrl(ev);
+            if (!url) return '';
+            return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-td-dark text-xs font-extrabold whitespace-nowrap align-middle transition"><i data-lucide="navigation" class="w-3 h-3"></i>Chỉ đường</a>`;
+        }
+
+        // ---- Hero sự kiện: số VĐV đã đăng ký (đếm trên trang giải), hạn đăng ký, đếm ngược, LIVE, liên hệ
+        const eventRegCountCache = {}; // eventId -> { n, at }
+        function getEventRegCount(ev) {
+            const c = eventRegCountCache[ev.id];
+            const legacy = (ev.registrations || []).length;
+            return c ? Math.max(c.n, legacy) : legacy;
+        }
+        async function refreshEventRegCounts(evs) {
+            const base = FIREBASE_CONFIG.databaseURL;
+            if (!base) return false;
+            let changed = false;
+            await Promise.all((evs || []).filter(Boolean).map(async ev => {
+                const c = eventRegCountCache[ev.id];
+                if (c && Date.now() - c.at < 60000) return;
+                eventRegCountCache[ev.id] = { n: c ? c.n : 0, at: Date.now() };
+                const root = `${base}/mlp_giai/${encodeURIComponent(ev.id)}`;
+                const get = (p) => fetch(`${root}/${p}.json?shallow=true`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+                const [ath, regs] = await Promise.all([get('cup/athletes'), get('registrations')]);
+                const n = Object.keys(ath || {}).length + Object.keys(regs || {}).length;
+                if (!c || c.n !== n) changed = true;
+                eventRegCountCache[ev.id] = { n, at: Date.now() };
+            }));
+            return changed;
+        }
+
+        // "28/12/2026 - 7h00", "7h30 ngày 28/12/2026", "28-12-2026 07:30" → Date (giờ máy NSD)
+        function parseEventStart(text) {
+            const raw = String(text || '');
+            const d = raw.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/);
+            if (!d) return null;
+            const rest = raw.replace(d[0], ' ');
+            const t = rest.match(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})?/i);
+            const hh = t ? Math.min(23, parseInt(t[1], 10)) : 7;
+            const mm = t && t[2] ? Math.min(59, parseInt(t[2], 10)) : 0;
+            const dt = new Date(parseInt(d[3], 10), parseInt(d[2], 10) - 1, parseInt(d[1], 10), hh, mm);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+        }
+
+        // Trạng thái theo thời gian: 'before' (còn đếm ngược), 'live' (đang diễn ra), 'after'
+        function eventTimeState(ev) {
+            if (ev.status === 'Đã hoàn thành') return 'after';
+            if (ev.status === 'Đang thi đấu') return 'live';
+            const start = parseEventStart(ev.date);
+            if (!start) return '';
+            const diff = start.getTime() - Date.now();
+            if (diff > 0) return 'before';
+            return diff > -14 * 3600 * 1000 ? 'live' : 'after';
+        }
+
+        function countdownText(ms) {
+            if (ms <= 0) return 'Đang diễn ra';
+            const m = Math.floor(ms / 60000);
+            const d = Math.floor(m / 1440);
+            const h = Math.floor((m % 1440) / 60);
+            const mi = m % 60;
+            if (d >= 1) return `${d} ngày ${h} giờ`;
+            if (h >= 1) return `${h} giờ ${mi} phút`;
+            return `${Math.max(1, mi)} phút`;
+        }
+
+        function updateEventCountdowns() {
+            document.querySelectorAll('[data-countdown-at]').forEach(el => {
+                const ms = Number(el.dataset.countdownAt) - Date.now();
+                el.textContent = countdownText(ms);
+            });
+        }
+        setInterval(updateEventCountdowns, 30000);
+
+        function deadlineInfo(ev) {
+            if (!ev.regDeadline) return null;
+            const [y, mo, d] = ev.regDeadline.split('-').map(Number);
+            const end = new Date(y, mo - 1, d, 23, 59, 59);
+            const days = Math.ceil((end.getTime() - Date.now()) / 86400000);
+            const label = `${String(d).padStart(2, '0')}/${String(mo).padStart(2, '0')}`;
+            return { label, days, closed: end.getTime() < Date.now() };
+        }
+
+        function renderHeroEventFactsHtml(ev) {
+            const count = getEventRegCount(ev);
+            const cap = ev.maxSlots;
+            const pct = cap ? Math.min(100, Math.round(count / cap * 100)) : 0;
+            const full = cap && count >= cap;
+            const dl = deadlineInfo(ev);
+            const tiles = [];
+            tiles.push(`
+                <div class="p-2.5 sm:p-3 rounded-2xl bg-teal-50 border border-teal-200 min-w-0">
+                    <div class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-td-dark">Đã đăng ký</div>
+                    <div class="font-display text-lg font-black text-gray-900 tabular-nums leading-tight">${count}${cap ? `<span class="text-sm text-gray-500 font-bold">/${cap}</span>` : ''} <span class="text-xs font-bold text-gray-600">VĐV</span></div>
+                    ${cap ? `<div class="mt-1.5 h-1.5 rounded-full bg-white overflow-hidden"><div class="h-full rounded-full ${full ? 'bg-rose-500' : 'bg-td'}" style="width:${pct}%"></div></div>
+                    <div class="text-[11px] font-bold mt-1 ${full ? 'text-rose-600' : 'text-td-dark'}">${full ? 'Đã đủ suất' : `Còn ${cap - count} suất`}</div>` : ''}
+                </div>`);
+            if (dl) tiles.push(`
+                <div class="p-2.5 sm:p-3 min-w-0 rounded-2xl ${dl.closed ? 'bg-gray-50 border border-gray-200' : (dl.days <= 3 ? 'bg-rose-50 border border-rose-200' : 'bg-amber-50 border border-amber-200')}">
+                    <div class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide ${dl.closed ? 'text-gray-500' : 'text-amber-900'}">Hạn đăng ký</div>
+                    <div class="font-display text-lg font-black text-gray-900 tabular-nums leading-tight">${dl.label}</div>
+                    <div class="text-[11px] font-bold mt-1 ${dl.closed ? 'text-gray-500' : (dl.days <= 3 ? 'text-rose-600' : 'text-amber-800')}">${dl.closed ? 'Đã đóng đăng ký' : (dl.days <= 1 ? 'Hôm nay là hạn cuối' : `Còn ${dl.days} ngày`)}</div>
+                </div>`);
+            if (ev.maxRating) tiles.push(`
+                <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-50 border border-slate-200 min-w-0">
+                    <div class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-slate-600">Trình tối đa</div>
+                    <div class="font-display text-lg font-black text-gray-900 tabular-nums leading-tight">${ev.maxRating.toFixed(2)}</div>
+                    <div class="text-[11px] font-bold mt-1 text-slate-500">mỗi VĐV</div>
+                </div>`);
+            return `<div class="grid ${tiles.length >= 3 ? 'grid-cols-3' : (tiles.length === 2 ? 'grid-cols-2' : 'grid-cols-1')} gap-2 sm:gap-2.5">${tiles.join('')}</div>`;
+        }
+
+        function renderHeroEventTimeHtml(ev) {
+            const st = eventTimeState(ev);
+            const opsUrl = escapeHtml(getEventOpsUrl(ev, '#truc-tiep'));
+            if (st === 'live') {
+                return `<a href="${opsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white shadow-md transition">
+                    <span class="inline-flex items-center gap-2 font-display font-black text-sm sm:text-base"><span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>LIVE · Giải đang diễn ra</span>
+                    <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">Xem tỷ số trực tiếp →</span>
+                </a>`;
+            }
+            const start = st === 'before' ? parseEventStart(ev.date) : null;
+            const countdown = start ? `
+                <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#00282A] text-white">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-teal-100">⏱ Khai mạc sau</span>
+                    <span class="font-display text-lg sm:text-xl font-black text-[#FDE047] tabular-nums" data-countdown-at="${start.getTime()}">${countdownText(start.getTime() - Date.now())}</span>
+                </div>` : '';
+            // Ẩn sẵn: bật lên khi trang giải có trận đang LIVE (refreshMlpLiveIndicator)
+            return countdown + `<a data-hero-live href="${opsUrl}" target="_blank" rel="noopener noreferrer" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white shadow-md transition">
+                    <span class="inline-flex items-center gap-2 font-display font-black text-sm"><span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span><span data-hero-live-text>Đang có trận LIVE</span></span>
+                    <span class="text-xs font-extrabold whitespace-nowrap">Xem trực tiếp →</span>
+                </a>`;
+        }
+
+        function renderEventContactHtml(ev) {
+            if (!ev.contactName && !ev.contactPhone) return '';
+            const tel = ev.contactPhone.replace(/[^\d+]/g, '');
+            return `<div class="flex items-start gap-2.5">
+                <i data-lucide="phone" class="w-4 h-4 text-td shrink-0 mt-0.5"></i>
+                <span><span class="text-gray-500">Liên hệ BTC:</span> <strong class="font-semibold text-gray-900">${escapeHtml(ev.contactName || '')}</strong>${ev.contactPhone ? `${ev.contactName ? ' · ' : ''}<a href="tel:${escapeHtml(tel)}" class="font-extrabold text-td-dark underline decoration-dotted underline-offset-2 whitespace-nowrap">${escapeHtml(ev.contactPhone)}</a>` : ''}</span>
+            </div>`;
         }
 
         function renderEventQuickLinksHtml(ev, compact = false) {
@@ -4000,16 +4251,21 @@
                             ${escapeHtml(featured.title)}
                         </h3>
 
+                        ${renderHeroEventTimeHtml(featured)}
+
                         <div class="space-y-2.5 text-sm text-gray-700">
                             <div class="flex items-start gap-2.5">
                                 <i data-lucide="map-pin" class="w-4 h-4 text-td shrink-0 mt-0.5"></i>
-                                <span><span class="text-gray-500">Địa điểm:</span> <strong class="font-semibold text-gray-900">${escapeHtml(featured.location)}</strong></span>
+                                <span><span class="text-gray-500">Địa điểm:</span> <strong class="font-semibold text-gray-900">${escapeHtml(featured.location)}</strong>${renderEventMapLinkHtml(featured)}</span>
                             </div>
                             <div class="flex items-start gap-2.5">
                                 <i data-lucide="users" class="w-4 h-4 text-td shrink-0 mt-0.5"></i>
                                 <span><span class="text-gray-500">Nội dung:</span> <strong class="font-semibold text-gray-900">${escapeHtml(featured.format)}</strong></span>
                             </div>
+                            ${renderEventContactHtml(featured)}
                         </div>
+
+                        ${isDone ? '' : renderHeroEventFactsHtml(featured)}
 
                         ${featured.prizeInfo ? `
                         <div class="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-bold">
@@ -4035,6 +4291,7 @@
                     </div>
                 </article>
             `;
+            if (!isDone) refreshEventRegCounts([featured]).then(ch => { if (ch) { renderHeroFeaturedEvent(); if (window.lucide) lucide.createIcons(); } });
         }
 
         // =====================================================================
@@ -4451,7 +4708,7 @@
                         <div class="text-sm text-gray-600 space-y-1.5">
                             <div class="flex items-start gap-2">
                                 <i data-lucide="map-pin" class="w-4 h-4 text-td shrink-0 mt-0.5"></i>
-                                <span>${escapeHtml(ev.location)}</span>
+                                <span>${escapeHtml(ev.location)}${renderEventMapLinkHtml(ev)}</span>
                             </div>
                             <div class="flex items-start gap-2">
                                 <i data-lucide="users" class="w-4 h-4 text-td shrink-0 mt-0.5"></i>
@@ -4669,7 +4926,7 @@
             const normalized = normalizeEvent(ev);
             const isDone = normalized.status === 'Đã hoàn thành';
             const statusCls = isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-100 text-td-dark';
-            const regCount = normalized.registrations.length;
+            const regCount = getEventRegCount(normalized);
             const btc = isBtcMode();
 
             heroCard.innerHTML = `
@@ -4692,7 +4949,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs sm:text-sm text-gray-700">
                         <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
                             <span class="text-xs font-extrabold uppercase text-gray-400 block">Địa điểm</span>
-                            <strong class="font-bold text-gray-900">${escapeHtml(normalized.location)}</strong>
+                            <strong class="font-bold text-gray-900">${escapeHtml(normalized.location)}</strong>${renderEventMapLinkHtml(normalized)}
                         </div>
                         <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/80">
                             <span class="text-xs font-extrabold uppercase text-gray-400 block">Nội dung thi đấu</span>
@@ -4700,7 +4957,7 @@
                         </div>
                         <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/80">
                             <span class="text-xs font-extrabold uppercase text-td-dark block">Đã đăng ký</span>
-                            <strong class="text-base font-black text-td-dark tabular-nums">${regCount} cặp / VĐV</strong>
+                            <strong class="text-base font-black text-td-dark tabular-nums">${regCount}${normalized.maxSlots ? `/${normalized.maxSlots}` : ''} VĐV</strong>
                         </div>
                     </div>
                     ${normalized.prizeInfo ? `
