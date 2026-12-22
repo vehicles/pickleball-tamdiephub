@@ -4388,6 +4388,36 @@
                 </div>`;
         }
 
+        // Hero sự kiện: ảnh ngang tràn hết chiều rộng thẻ; ảnh dọc / vuông giữ bố cục hai cột.
+        // Tỷ lệ chỉ biết sau khi ảnh tải xong nên nhớ lại theo sự kiện, tránh nhảy bố cục khi vẽ lại.
+        const heroBannerPortraitCache = {}; // eventId -> { src, portrait }
+        function isHeroBannerPortrait(ev) {
+            const c = heroBannerPortraitCache[ev.id];
+            return Boolean(ev.banner && c && c.src === ev.banner && c.portrait);
+        }
+
+        function onHeroBannerLoad(img, eventId) {
+            if (!img.naturalWidth || !img.naturalHeight) return;
+            const ev = (appState.events || []).map(normalizeEvent).find(x => String(x.id) === String(eventId));
+            if (!ev || !ev.banner) return;
+            const before = isHeroBannerPortrait(ev);
+            heroBannerPortraitCache[ev.id] = { src: ev.banner, portrait: img.naturalWidth / img.naturalHeight < 1.3 };
+            if (isHeroBannerPortrait(ev) !== before) {
+                renderHeroFeaturedEvent();
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        // Ảnh ngang: hiện trọn ảnh, máy tính giới hạn 580px (đủ cho ảnh 16:9 tràn hết chiều rộng thẻ)
+        function renderHeroWideBannerHtml(ev) {
+            if (!ev.banner) return renderEventMediaHtml(ev).replace('aspect-[16/9]', 'aspect-[16/9] lg:aspect-[3/1]');
+            return `
+                <div class="relative bg-[#004A4D] overflow-hidden">
+                    <img src="${ev.banner}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60">
+                    <img src="${ev.banner}" alt="${escapeHtml(ev.title)}" onload="onHeroBannerLoad(this, '${escapeHtml(ev.id)}')" class="relative block w-full h-auto lg:max-h-[580px] object-contain">
+                </div>`;
+        }
+
         function renderEventRegisterButtonHtml(ev, size = 'md') {
             const cls = (size === 'sm' ? 'px-4 py-2.5 text-xs' : 'px-5 py-3.5 text-sm') + ' whitespace-nowrap';
             if (ev.status === 'Đã hoàn thành') {
@@ -4457,16 +4487,8 @@
             const appLinkHtml = renderEventAppLinkHtml(featured);
             const btcHtml = renderEventBtcToolsHtml(featured);
 
-            container.innerHTML = `
-                <article class="rounded-[28px] bg-white text-gray-900 shadow-2xl ring-2 ring-amber-300/90 overflow-hidden text-left grid grid-cols-1 lg:grid-cols-[1.3fr_1fr]">
-                    <div class="relative">
-                        ${renderEventMediaHtml(featured, true)}
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FF6B35] text-white shadow">
-                            🔥 Giải đấu mới nhất
-                        </span>
-                    </div>
-
-                    <div class="p-5 sm:p-7 flex flex-col gap-4">
+            const portrait = isHeroBannerPortrait(featured);
+            const introHtml = `
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-50 text-td-dark border border-teal-200'}">
                                 ${escapeHtml(featured.status)}
@@ -4493,30 +4515,63 @@
                                 <span><span class="text-gray-500">Nội dung:</span> <strong class="font-semibold text-gray-900">${escapeHtml(featured.format)}</strong></span>
                             </div>
                             ${renderEventContactHtml(featured)}
-                        </div>
+                        </div>`;
+            const factsHtml = isDone ? '' : renderHeroEventFactsHtml(featured);
+            const prizeHtml = renderEventPrizeHtml(featured);
+            const descHtml = featured.description
+                ? `<p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(featured.description)}</p>`
+                : '';
+            const registerHtml = `
+                <div class="grid grid-cols-1 ${featured.zaloLink ? 'sm:grid-cols-2' : ''} gap-2.5">
+                    ${renderEventRegisterButtonHtml(featured, 'md')}
+                    ${renderEventZaloButtonHtml(featured, 'md')}
+                </div>`;
+            const toolsHtml = (appLinkHtml || btcHtml) ? `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    ${appLinkHtml || '<span></span>'}
+                    ${btcHtml}
+                </div>` : '';
+            const badgeHtml = `
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FF6B35] text-white shadow">
+                    🔥 Giải đấu mới nhất
+                </span>`;
+            const cardCls = 'rounded-[28px] bg-white text-gray-900 shadow-2xl ring-2 ring-amber-300/90 overflow-hidden text-left';
 
-                        ${isDone ? '' : renderHeroEventFactsHtml(featured)}
-
-                        ${renderEventPrizeHtml(featured)}
-
-                        ${featured.description
-                            ? `<p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(featured.description)}</p>`
-                            : ''}
-
+            container.innerHTML = portrait ? `
+                <article class="${cardCls} grid grid-cols-1 lg:grid-cols-[1.3fr_1fr]">
+                    <div class="relative">
+                        ${renderEventMediaHtml(featured, true)}
+                        ${badgeHtml}
+                    </div>
+                    <div class="p-5 sm:p-7 flex flex-col gap-4">
+                        ${introHtml}
+                        ${factsHtml}
+                        ${prizeHtml}
+                        ${descHtml}
                         <div class="mt-auto pt-4 border-t border-gray-100 space-y-3">
-                            <div class="grid grid-cols-1 ${featured.zaloLink ? 'sm:grid-cols-2' : ''} gap-2.5">
-                                ${renderEventRegisterButtonHtml(featured, 'md')}
-                                ${renderEventZaloButtonHtml(featured, 'md')}
-                            </div>
-                            ${(appLinkHtml || btcHtml) ? `
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                ${appLinkHtml || '<span></span>'}
-                                ${btcHtml}
-                            </div>` : ''}
+                            ${registerHtml}
+                            ${toolsHtml}
                         </div>
                     </div>
-                </article>
-            `;
+                </article>` : `
+                <article class="${cardCls}">
+                    <div class="relative">
+                        ${renderHeroWideBannerHtml(featured)}
+                        ${badgeHtml}
+                    </div>
+                    <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8">
+                        <div class="flex flex-col gap-4 min-w-0">
+                            ${introHtml}
+                            ${descHtml}
+                        </div>
+                        <div class="flex flex-col gap-4 min-w-0">
+                            ${factsHtml}
+                            ${registerHtml}
+                            ${prizeHtml}
+                        </div>
+                        ${toolsHtml ? `<div class="lg:col-span-2 pt-4 border-t border-gray-100">${toolsHtml}</div>` : ''}
+                    </div>
+                </article>`;
             if (!isDone) refreshEventRegCounts([featured]).then(ch => { if (ch) { renderHeroFeaturedEvent(); if (window.lucide) lucide.createIcons(); } });
         }
 
@@ -5685,6 +5740,7 @@
             openCreateEventModal,
             submitCreateEvent,
             openEditEventModal,
+            onHeroBannerLoad,
             previewEditEventBanner,
             clearEditEventBannerPreview,
             submitEditEvent,
