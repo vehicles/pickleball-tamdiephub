@@ -1,0 +1,14 @@
+{
+  "_ghi_chu": "ĐOẠN BỔ SUNG cho project Firebase tamdiephub: chỉ mục SĐT để chặn đăng ký trùng VĐV. Chỉ dán nhánh tam_diep_phone_index vào TRONG khối \"rules\" hiện có (cạnh tam_diep_players). KHÔNG xóa nhánh cũ.",
+  "rules": {
+    "tam_diep_phone_index": {
+      ".read": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      "$phone": {
+        ".read": true,
+        ".write": "!data.exists() && newData.val() === true",
+        ".validate": "$phone.matches(/^0[0-9]{8,14}$/) && newData.val() === true"
+      }
+    }
+  }
+}
