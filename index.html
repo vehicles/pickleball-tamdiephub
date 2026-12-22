@@ -512,7 +512,7 @@
                             <option value="CLB Vietinbank">CLB Vietinbank</option>
                             <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                             <option value="CLB Quang Ngân">CLB Quang Ngân</option>
-                            <option value="CLB Pick 35">CLB Pick 35</option>
+                            <option value="CLB Pick 35 Plus">CLB Pick 35 Plus</option>
                             <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                             <option value="CLB XM VICEM Tam Điệp">CLB XM VICEM Tam Điệp</option>
                             <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
@@ -727,7 +727,7 @@
                                     <option value="CLB Vietinbank">CLB Vietinbank</option>
                                     <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                                     <option value="CLB Quang Ngân">CLB Quang Ngân</option>
-                                    <option value="CLB Pick 35">CLB Pick 35</option>
+                                    <option value="CLB Pick 35 Plus">CLB Pick 35 Plus</option>
                                     <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                                     <option value="CLB XM VICEM Tam Điệp">CLB XM VICEM Tam Điệp</option>
                                     <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
@@ -1176,7 +1176,7 @@
                                 <option value="CLB Vietinbank">CLB Vietinbank</option>
                                 <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                                 <option value="CLB Quang Ngân">CLB Quang Ngân</option>
-                                <option value="CLB Pick 35">CLB Pick 35</option>
+                                <option value="CLB Pick 35 Plus">CLB Pick 35 Plus</option>
                                 <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                                 <option value="CLB XM VICEM Tam Điệp">CLB XM VICEM Tam Điệp</option>
                                 <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
@@ -1609,7 +1609,7 @@
                             <option value="CLB Vietinbank">CLB Vietinbank</option>
                             <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                             <option value="CLB Quang Ngân">CLB Quang Ngân</option>
-                            <option value="CLB Pick 35">CLB Pick 35</option>
+                            <option value="CLB Pick 35 Plus">CLB Pick 35 Plus</option>
                             <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                             <option value="CLB XM VICEM Tam Điệp">CLB XM VICEM Tam Điệp</option>
                             <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
@@ -2345,7 +2345,10 @@
         // CLB đã đổi tên: hồ sơ / đăng ký lưu tên cũ vẫn hiện (và được lưu lại) theo tên mới
         function applyClubRename(rec) {
             [rec, rec?.proposed, rec?.oldValues].forEach(o => {
-                if (o && typeof o === 'object' && /^(clb )?hoa diep$/.test(normalizeSearchText(o.club))) o.club = 'CLB Hoài Anh';
+                if (!o || typeof o !== 'object') return;
+                const key = normalizeSearchText(o.club).replace(/^clb /, '');
+                if (key === 'hoa diep') o.club = 'CLB Hoài Anh';
+                else if (key === 'pick 35') o.club = 'CLB Pick 35 Plus';
             });
             return rec;
         }
