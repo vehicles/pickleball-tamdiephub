@@ -513,7 +513,7 @@
                             <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                             <option value="CLB Quang Ngân">CLB Quang Ngân</option>
                             <option value="CLB Pick 35">CLB Pick 35</option>
-                            <option value="CLB Hòa Diệp">CLB Hòa Diệp</option>
+                            <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                             <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
                         </select>
                     </div>
@@ -727,7 +727,7 @@
                                     <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                                     <option value="CLB Quang Ngân">CLB Quang Ngân</option>
                                     <option value="CLB Pick 35">CLB Pick 35</option>
-                                    <option value="CLB Hòa Diệp">CLB Hòa Diệp</option>
+                                    <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                                     <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
                                 </select>
                             </div>
@@ -1175,7 +1175,7 @@
                                 <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                                 <option value="CLB Quang Ngân">CLB Quang Ngân</option>
                                 <option value="CLB Pick 35">CLB Pick 35</option>
-                                <option value="CLB Hòa Diệp">CLB Hòa Diệp</option>
+                                <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                                 <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
                             </select>
                         </div>
@@ -1607,7 +1607,7 @@
                             <option value="CLB Nam Sơn">CLB Nam Sơn</option>
                             <option value="CLB Quang Ngân">CLB Quang Ngân</option>
                             <option value="CLB Pick 35">CLB Pick 35</option>
-                            <option value="CLB Hòa Diệp">CLB Hòa Diệp</option>
+                            <option value="CLB Hoài Anh">CLB Hoài Anh</option>
                             <option value="VĐV Tự do Tam Điệp">VĐV Tự do Tam Điệp</option>
                         </select>
                     </div>
@@ -2338,6 +2338,14 @@
 
         window.addEventListener('scroll', handleScrollEffects, { passive: true });
 
+        // CLB đã đổi tên: hồ sơ / đăng ký lưu tên cũ vẫn hiện (và được lưu lại) theo tên mới
+        function applyClubRename(rec) {
+            [rec, rec?.proposed, rec?.oldValues].forEach(o => {
+                if (o && typeof o === 'object' && /^(clb )?hoa diep$/.test(normalizeSearchText(o.club))) o.club = 'CLB Hoài Anh';
+            });
+            return rec;
+        }
+
         let appState = loadLocalState();
 
         function loadLocalState() {
@@ -2347,7 +2355,7 @@
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
                         return {
-                            players: Array.isArray(parsed.players) ? parsed.players : [],
+                            players: Array.isArray(parsed.players) ? parsed.players.map(applyClubRename) : [],
                             events: Array.isArray(parsed.events) ? parsed.events : [],
                             editRequests: Array.isArray(parsed.editRequests) ? parsed.editRequests : []
                         };
@@ -2382,7 +2390,7 @@
             const map = new Map();
             remoteList.forEach((item) => {
                 if (!item || !item.id || (blockedIdsSet && blockedIdsSet.has(String(item.id)))) return;
-                map.set(String(item.id), item);
+                map.set(String(item.id), applyClubRename(item));
             });
             localList.forEach((localItem) => {
                 if (!localItem || !localItem.id || (blockedIdsSet && blockedIdsSet.has(localItem.id))) return;
@@ -2429,7 +2437,7 @@
                 ? raw
                 : (raw && typeof raw === 'object' ? Object.values(raw) : []);
             const ts = (r) => Number(String(r?.id || '').replace(/^reg_(\d+).*$/, '$1')) || 0;
-            return list.filter(r => r && r.id).sort((a, b) => ts(a) - ts(b));
+            return list.filter(r => r && r.id).map(applyClubRename).sort((a, b) => ts(a) - ts(b));
         }
 
         function stripPhone(obj) {
