@@ -4488,8 +4488,10 @@
             const btcHtml = renderEventBtcToolsHtml(featured);
 
             const portrait = isHeroBannerPortrait(featured);
+            // Điện thoại: banner ngang nhỏ, nhãn đặt trên ảnh sẽ che logo nên đưa xuống hàng nhãn bên dưới
             const introHtml = `
                         <div class="flex flex-wrap items-center gap-2">
+                            ${portrait ? '' : '<span class="lg:hidden px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FF6B35] text-white">🔥 Giải đấu mới nhất</span>'}
                             <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isDone ? 'bg-gray-100 text-gray-600' : 'bg-teal-50 text-td-dark border border-teal-200'}">
                                 ${escapeHtml(featured.status)}
                             </span>
@@ -4532,7 +4534,7 @@
                     ${btcHtml}
                 </div>` : '';
             const badgeHtml = `
-                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FF6B35] text-white shadow">
+                <span class="${portrait ? '' : 'hidden lg:inline-block '}absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#FF6B35] text-white shadow">
                     🔥 Giải đấu mới nhất
                 </span>`;
             const cardCls = 'rounded-[28px] bg-white text-gray-900 shadow-2xl ring-2 ring-amber-300/90 overflow-hidden text-left';
