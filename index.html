@@ -1116,10 +1116,17 @@
                     <i data-lucide="chevron-right" class="w-5 h-5 text-amber-700 shrink-0"></i>
                 </button>
 
-                <div class="space-y-2.5">
-                    <h4 class="text-base font-extrabold text-gray-900">Lịch sử giải đấu và biến động điểm</h4>
-                    <div id="detailHistoryTimeline"></div>
-                </div>
+                <!-- Lịch sử điểm: mặc định thu gọn, bấm tiêu đề để mở -->
+                <details id="detailHistoryBox" class="group rounded-2xl border border-gray-200 overflow-hidden">
+                    <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none px-4 py-3.5 flex items-center gap-3 bg-gray-50 hover:bg-gray-100 transition">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm sm:text-base font-extrabold text-gray-900 leading-snug">Lịch sử giải đấu và biến động điểm</h4>
+                            <div id="detailHistorySummary" class="text-xs text-gray-600 mt-0.5"></div>
+                        </div>
+                        <span class="shrink-0 transition-transform duration-200 group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5 text-td-dark"></i></span>
+                    </summary>
+                    <div id="detailHistoryTimeline" class="px-4"></div>
+                </details>
             </div>
             </div>
         </div>
@@ -3803,8 +3810,12 @@
 
             const timeline = document.getElementById('detailHistoryTimeline');
             const logs = [...(p.history || [])].reverse();
+            document.getElementById('detailHistoryBox').open = false;
+            document.getElementById('detailHistorySummary').innerText = logs.length
+                ? `${logs.length} lần cập nhật${logs[0].date ? `, gần nhất ${logs[0].date}` : ''}`
+                : 'Chưa có biến động';
             if (!logs.length) {
-                timeline.innerHTML = `<div class="p-4 rounded-2xl bg-gray-50 text-xs text-gray-400 text-center">Hồ sơ đang chờ duyệt hoặc chưa có lịch sử biến động điểm tại Tam Điệp.</div>`;
+                timeline.innerHTML = `<div class="py-4 border-t border-gray-200 text-sm text-gray-600">Hồ sơ đang chờ duyệt hoặc chưa có lịch sử biến động điểm tại Tam Điệp.</div>`;
             } else {
                 timeline.innerHTML = logs.map(h => {
                     const d = h.delta !== undefined
