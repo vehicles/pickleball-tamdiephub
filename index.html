@@ -194,6 +194,38 @@
             box-shadow: 0 8px 22px -8px rgba(234, 88, 12, 0.15);
         }
 
+        /* Cửa sổ hồ sơ VĐV: bìa xanh + ảnh đại diện lớn, viền theo hạng */
+        .player-cover {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #004A4D 0%, #00686B 48%, #00979C 100%);
+        }
+        .player-cover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.13) 58%, rgba(255, 255, 255, 0.13) 72%, transparent 72%),
+                linear-gradient(115deg, transparent 78%, rgba(255, 255, 255, 0.09) 78%);
+            pointer-events: none;
+        }
+        .player-cover > * { position: relative; }
+
+        .player-avatar {
+            border-radius: 9999px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 900;
+            color: var(--td-dark);
+            background: linear-gradient(145deg, #E8F7F7 0%, #98DCDE 100%);
+            border: 4px solid #FFFFFF;
+            box-shadow: 0 0 0 3px var(--player-ring, #25AEB2), 0 10px 22px -8px rgba(0, 47, 49, 0.5);
+        }
+        .player-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
         .score-box-td {
             background: linear-gradient(135deg, rgba(0, 151, 156, 0.12) 0%, rgba(20, 184, 166, 0.05) 100%);
             border: 1px solid rgba(0, 151, 156, 0.28);
@@ -1024,85 +1056,71 @@
          MODAL CHI TIẾT HỒ SƠ VĐV & LỊCH SỬ ĐIỂM
     ====================================================================== -->
     <div id="playerDetailModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-view border border-gray-200">
-            <div class="bg-gradient-to-r from-[#004A4D] to-[#00979C] px-6 py-4 text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3.5">
-                    <div id="detailAvatarBox" class="w-12 h-12 rounded-full bg-white text-td-dark font-extrabold text-base flex items-center justify-center overflow-hidden border-2 border-teal-200 shrink-0 shadow-sm"></div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-full bg-black/25 text-xs font-extrabold">TD-001</span>
+        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-view border border-gray-200">
+            <!-- Thanh tên hiện khi cuộn qua phần bìa, để nút đóng không đè lên nội dung -->
+            <div id="detailStickyBar" class="hidden absolute top-0 inset-x-0 z-10 h-16 pl-5 pr-16 bg-teal-900 text-white flex items-center font-display font-extrabold text-base shadow-md" aria-hidden="true"><span id="detailStickyName" class="truncate"></span></div>
+            <button type="button" onclick="closeModal('playerDetailModal')" aria-label="Đóng" class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold flex items-center justify-center transition">✕</button>
+            <div id="detailScrollArea" onscroll="document.getElementById('detailStickyBar').classList.toggle('hidden', this.scrollTop < document.getElementById('detailCover').offsetHeight - 64)" class="overflow-y-auto flex-1">
+            <div id="detailCover" class="player-cover px-5 sm:px-7 pt-7 pb-6 text-white">
+                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left">
+                    <div id="detailAvatarBox" class="player-avatar w-36 h-36 sm:w-40 sm:h-40 text-4xl"></div>
+                    <div class="min-w-0 flex-1 sm:pr-8">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span id="detailRankBadge" class="px-2.5 py-0.5 rounded-full bg-white text-gray-900 text-xs font-black"></span>
+                            <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-full bg-black/40 text-xs font-extrabold">TD-001</span>
                             <span id="detailVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-teal-200 text-gray-950 text-xs font-extrabold">✓ Đã xác thực nguồn</span>
                         </div>
-                        <h3 id="detailFullName" class="text-lg sm:text-xl font-extrabold mt-0.5">Tên VĐV</h3>
+                        <h3 id="detailFullName" class="text-2xl sm:text-3xl font-extrabold leading-tight mt-2 break-words">Tên VĐV</h3>
+                        <div id="detailClub" class="text-sm font-bold text-teal-100 mt-1.5">TT Pickleball Tam Điệp</div>
                     </div>
                 </div>
-                <button type="button" onclick="closeModal('playerDetailModal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
             </div>
 
-            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200">
-                        <div class="text-xs font-bold text-gray-500 uppercase">Điểm Gốc Đối Chiếu (Mốc Lịch Sử)</div>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="detailRefScore" class="text-2xl font-extrabold text-gray-800 tabular-nums">3.10</span>
-                            <span id="detailRefSource" class="text-xs font-bold text-gray-500">PickleTour</span>
-                        </div>
-                        <div class="mt-2 flex items-center justify-between text-xs text-gray-500">
-                            <span id="detailRefMatches">Số trận tham khảo: 15 trận</span>
-                            <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-td font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
-                        </div>
+            <div class="p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="sm:col-span-3 p-3.5 sm:p-4 rounded-2xl score-box-td">
+                        <div class="text-xs font-extrabold text-td-dark">Điểm Tam Điệp</div>
+                        <div id="detailTdScore" class="font-display text-4xl sm:text-5xl leading-none font-extrabold text-td-dark tabular-nums mt-2">3.20</div>
+                        <div id="detailNetChange" class="mt-2.5 text-xs font-bold text-td-dark"></div>
                     </div>
-
-                    <div class="p-4 rounded-2xl bg-td-light border-2 border-td">
-                        <div class="text-xs font-extrabold text-td-dark uppercase">Điểm Trình Tam Điệp Hiện Tại</div>
-                        <div class="flex items-baseline justify-between mt-1">
-                            <span id="detailTdScore" class="text-3xl font-extrabold text-td-dark tabular-nums">3.20</span>
-                            <span id="detailTierPill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-td text-white">Tam Điệp</span>
-                        </div>
-                        <div id="detailNetChange" class="mt-2 text-xs font-bold text-td-dark">
-                            Biến động tích lũy tại Tam Điệp: +0.10 điểm
+                    <div class="sm:col-span-2 p-3.5 sm:p-4 rounded-2xl bg-gray-50 border border-gray-200 min-w-0">
+                        <div class="text-xs font-bold text-gray-500">Điểm gốc</div>
+                        <div id="detailRefScore" class="font-display text-3xl leading-none font-extrabold text-gray-700 tabular-nums mt-2">3.10</div>
+                        <div class="mt-2.5 text-xs text-gray-500 space-y-0.5">
+                            <div id="detailRefSource" class="font-bold break-words">PickleTour</div>
+                            <div id="detailRefMatches">15 trận tham khảo</div>
+                            <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-td-dark font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-200/80 text-xs">
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-3.5 text-sm">
                     <div>
-                        <span class="text-gray-400 block">Giới tính / Năm sinh</span>
-                        <strong id="detailGenderYear" class="text-gray-800 text-sm">Nam • 1990</strong>
+                        <dt class="text-xs text-gray-500">Giới tính, năm sinh</dt>
+                        <dd id="detailGenderYear" class="font-extrabold text-gray-900 mt-0.5">Nam • 1990</dd>
                     </div>
                     <div>
-                        <span class="text-gray-400 block">Điện thoại / Zalo</span>
-                        <strong id="detailPhone" class="text-gray-800 text-sm">0912 458 301</strong>
+                        <dt class="text-xs text-gray-500">Điện thoại / Zalo</dt>
+                        <dd id="detailPhone" class="font-extrabold text-gray-900 mt-0.5">0912 458 301</dd>
                     </div>
-                    <div class="col-span-2">
-                        <span class="text-gray-400 block">CLB / Cụm sân sinh hoạt</span>
-                        <strong id="detailClub" class="text-td-dark text-sm">TT Pickleball Tam Điệp</strong>
+                    <div class="col-span-2 border-t border-gray-200 pt-3.5">
+                        <dt class="text-xs text-gray-500">Kinh nghiệm & nhận xét chuyên môn</dt>
+                        <dd id="detailNotes" class="text-gray-800 font-medium mt-0.5 leading-relaxed">Lối đánh chắc chắn, bắt lưới tốt.</dd>
                     </div>
-                    <div class="col-span-2 sm:col-span-4 border-t border-gray-200/80 pt-2.5">
-                        <span class="text-gray-400 block">Kinh nghiệm & Nhận xét chuyên môn</span>
-                        <span id="detailNotes" class="text-gray-700 font-medium">Lối đánh chắc chắn, bắt lưới tốt.</span>
-                    </div>
-                </div>
+                </dl>
 
                 <!-- NÚT GỬI YÊU CẦU CHỈNH SỬA HỒ SƠ DÀNH CHO VĐV -->
-                <div class="flex flex-wrap items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-                    <div class="text-xs text-amber-950">
-                        <strong class="block font-extrabold">Sai thông tin cá nhân, CLB hoặc ảnh đại diện?</strong>
-                        <span class="text-amber-800">Gửi đề xuất chỉnh sửa để Ban Chuyên Môn phê duyệt.</span>
-                    </div>
-                    <button type="button" id="btnDetailRequestEdit" class="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-2xs transition shrink-0">
-                        <i data-lucide="file-pen-line" class="w-3.5 h-3.5"></i>
-                        <span>Gửi yêu cầu sửa thông tin</span>
-                    </button>
-                </div>
+                <button type="button" id="btnDetailRequestEdit" class="w-full px-4 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-sm text-amber-950 flex items-center gap-3 transition">
+                    <i data-lucide="file-pen-line" class="w-5 h-5 text-amber-700 shrink-0"></i>
+                    <span class="flex-1"><strong class="font-extrabold">Sai thông tin hoặc ảnh?</strong> Gửi yêu cầu sửa, BTC sẽ duyệt.</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-amber-700 shrink-0"></i>
+                </button>
 
                 <div class="space-y-2.5">
-                    <h4 class="text-sm font-extrabold text-gray-900 flex items-center gap-1.5">
-                        <i data-lucide="git-commit" class="w-4 h-4 text-td"></i>
-                        <span>Lịch Sử Giải Đấu & Biến Động Điểm Tại Tam Điệp</span>
-                    </h4>
-                    <div id="detailHistoryTimeline" class="space-y-2.5"></div>
+                    <h4 class="text-base font-extrabold text-gray-900">Lịch sử giải đấu và biến động điểm</h4>
+                    <div id="detailHistoryTimeline"></div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -3716,8 +3734,20 @@
 
             const avatarBox = document.getElementById('detailAvatarBox');
             avatarBox.innerHTML = p.avatar
-                ? `<img src="${p.avatar}" alt="" class="w-full h-full object-cover">`
-                : getInitials(p.name);
+                ? `<img src="${escapeHtml(p.avatar)}" alt="Ảnh ${escapeHtml(p.name)}">`
+                : escapeHtml(getInitials(p.name));
+
+            // Hạng trên BXH: cùng cách xếp với renderRanking()
+            const rank = p.status === 'approved'
+                ? appState.players
+                    .filter(x => x.status === 'approved')
+                    .sort((a, b) => Number(b.tdScore) - Number(a.tdScore))
+                    .findIndex(x => x.id === p.id) + 1
+                : 0;
+            const rankBadge = document.getElementById('detailRankBadge');
+            rankBadge.classList.toggle('hidden', !rank);
+            rankBadge.innerText = `${['', '🥇 ', '🥈 ', '🥉 '][rank] || ''}Hạng ${rank}`;
+            avatarBox.style.setProperty('--player-ring', ['', '#FACC15', '#CBD5E1', '#FB923C'][rank] || '#5FC6C9');
 
             document.getElementById('detailCodeBadge').innerText = p.code;
             const vBadge = document.getElementById('detailVerifyBadge');
@@ -3730,9 +3760,10 @@
             }
 
             document.getElementById('detailFullName').innerText = p.name;
+            document.getElementById('detailStickyName').innerText = p.name;
             document.getElementById('detailRefScore').innerText = Number(p.refScore).toFixed(2);
-            document.getElementById('detailRefSource').innerText = p.refSource;
-            document.getElementById('detailRefMatches').innerText = `Số trận tham khảo: ${p.refMatches || 0} trận`;
+            document.getElementById('detailRefSource').innerText = `Nguồn: ${p.refSource || 'Chưa có'}`;
+            document.getElementById('detailRefMatches').innerText = `${p.refMatches || 0} trận tham khảo`;
 
             const refLink = document.getElementById('detailRefLink');
             if (p.refUrl) {
@@ -3743,18 +3774,17 @@
             }
 
             document.getElementById('detailTdScore').innerText = Number(p.tdScore).toFixed(2);
-            document.getElementById('detailTierPill').innerText = 'Tam Điệp';
 
             const netDiff = Number((p.tdScore - p.refScore).toFixed(2));
             const netEl = document.getElementById('detailNetChange');
             if (netDiff > 0) {
-                netEl.className = 'mt-2 text-xs font-extrabold text-td-dark';
-                netEl.innerText = `Biến động tích lũy tại Tam Điệp: +${netDiff.toFixed(2)} điểm`;
+                netEl.className = 'mt-2.5 text-xs font-extrabold text-td-dark';
+                netEl.innerText = `Tích lũy tại Tam Điệp: +${netDiff.toFixed(2)} điểm`;
             } else if (netDiff < 0) {
-                netEl.className = 'mt-2 text-xs font-extrabold text-rose-600';
-                netEl.innerText = `Biến động tích lũy tại Tam Điệp: ${netDiff.toFixed(2)} điểm`;
+                netEl.className = 'mt-2.5 text-xs font-extrabold text-rose-700';
+                netEl.innerText = `Tích lũy tại Tam Điệp: ${netDiff.toFixed(2)} điểm`;
             } else {
-                netEl.className = 'mt-2 text-xs font-bold text-gray-600';
+                netEl.className = 'mt-2.5 text-xs font-bold text-gray-600';
                 netEl.innerText = 'Giữ nguyên so với điểm gốc đối chiếu ban đầu';
             }
 
@@ -3788,16 +3818,15 @@
                             ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">${d.toFixed(2)}</span>`
                             : `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">0.00</span>`);
                     return `
-                    <div class="p-3.5 rounded-2xl border border-gray-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                        <div class="space-y-0.5">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-gray-400">${escapeHtml(h.date)}</span>
-                                <span class="font-extrabold text-xs sm:text-sm text-gray-900">${escapeHtml(h.tournament || 'Cập nhật điểm trình')}</span>
-                            </div>
-                            <div class="text-xs text-gray-600">${escapeHtml(h.reason || 'Cập nhật điểm trình')} • <span class="text-gray-400">Duyệt: ${escapeHtml(h.reviewer || 'BTC Tam Điệp')}</span></div>
+                    <div class="py-3.5 border-t border-gray-200 flex items-start justify-between gap-4">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="font-extrabold text-sm text-gray-900 leading-snug">${escapeHtml(h.tournament || 'Cập nhật điểm trình')}</div>
+                            <div class="text-sm text-gray-600 leading-snug">${escapeHtml(h.reason || 'Cập nhật điểm trình')}</div>
+                            <div class="text-xs text-gray-500">${escapeHtml(h.date)} • Duyệt: ${escapeHtml(h.reviewer || 'BTC Tam Điệp')}</div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-xs font-bold text-gray-500 tabular-nums">${oldVal} → <strong class="text-gray-900">${newVal}</strong></span>
+                        <div class="shrink-0 text-right space-y-1 tabular-nums">
+                            <div class="font-display font-extrabold text-lg leading-none text-gray-900">${newVal}</div>
+                            <div class="text-xs text-gray-500">từ ${oldVal}</div>
                             ${badge}
                         </div>
                     </div>`;
@@ -3805,6 +3834,7 @@
             }
 
             openModal('playerDetailModal');
+            document.getElementById('detailScrollArea').scrollTop = 0;
         }
 
         function openBtcScoreModal(playerId) {
