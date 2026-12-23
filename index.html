@@ -194,7 +194,7 @@
             box-shadow: 0 8px 22px -8px rgba(234, 88, 12, 0.15);
         }
 
-        /* Cửa sổ hồ sơ VĐV: bìa xanh + ảnh đại diện lớn, viền theo hạng */
+        /* Cửa sổ hồ sơ VĐV: bìa xanh + ảnh đại diện lớn nhô nửa ra ngoài khung, viền theo hạng */
         .player-cover {
             position: relative;
             overflow: hidden;
@@ -1056,69 +1056,66 @@
          MODAL CHI TIẾT HỒ SƠ VĐV & LỊCH SỬ ĐIỂM
     ====================================================================== -->
     <div id="playerDetailModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-        <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-view border border-gray-200">
-            <!-- Thanh tên hiện khi cuộn qua phần bìa, để nút đóng không đè lên nội dung -->
-            <div id="detailStickyBar" class="hidden absolute top-0 inset-x-0 z-10 h-16 pl-5 pr-16 bg-teal-900 text-white flex items-center font-display font-extrabold text-base shadow-md" aria-hidden="true"><span id="detailStickyName" class="truncate"></span></div>
-            <button type="button" onclick="closeModal('playerDetailModal')" aria-label="Đóng" class="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold flex items-center justify-center transition">✕</button>
-            <div id="detailScrollArea" onscroll="document.getElementById('detailStickyBar').classList.toggle('hidden', this.scrollTop < document.getElementById('detailCover').offsetHeight - 64)" class="overflow-y-auto flex-1">
-            <div id="detailCover" class="player-cover px-5 sm:px-7 pt-7 pb-6 text-white">
-                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left">
-                    <div id="detailAvatarBox" class="player-avatar w-36 h-36 sm:w-40 sm:h-40 text-4xl"></div>
-                    <div class="min-w-0 flex-1 sm:pr-8">
-                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                            <span id="detailRankBadge" class="px-2.5 py-0.5 rounded-full bg-white text-gray-900 text-xs font-black"></span>
-                            <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-full bg-black/40 text-xs font-extrabold">TD-001</span>
-                            <span id="detailVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-teal-200 text-gray-950 text-xs font-extrabold">✓ Đã xác thực nguồn</span>
-                        </div>
-                        <h3 id="detailFullName" class="text-2xl sm:text-3xl font-extrabold leading-tight mt-2 break-words">Tên VĐV</h3>
-                        <div id="detailClub" class="text-sm font-bold text-teal-100 mt-1.5">TT Pickleball Tam Điệp</div>
-                    </div>
+        <!-- pt-16/20 = nửa ảnh đại diện nhô lên khỏi khung; max-h-full bám đúng vùng nhìn thấy trên iPhone -->
+        <div class="relative max-w-2xl w-full max-h-full pt-16 max-[389px]:pt-14 sm:pt-20 flex flex-col animate-view">
+            <div id="detailAvatarBox" class="player-avatar absolute top-0 left-4 sm:left-7 z-20 w-32 h-32 max-[389px]:w-28 max-[389px]:h-28 sm:w-40 sm:h-40 text-4xl"></div>
+            <div class="relative min-h-0 bg-white rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+            <button type="button" onclick="closeModal('playerDetailModal')" aria-label="Đóng" class="absolute top-2.5 right-2.5 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold flex items-center justify-center transition">✕</button>
+            <div class="player-cover shrink-0 min-h-[5.5rem] sm:min-h-[7rem] pl-[10rem] max-[389px]:pl-[8.75rem] sm:pl-[13.5rem] pr-4 pt-3.5 pb-3.5 sm:pt-5 sm:pb-5 text-white">
+                <div class="flex flex-wrap items-center gap-1.5 pr-10">
+                    <span id="detailRankBadge" class="px-2.5 py-0.5 rounded-full bg-white text-gray-900 text-xs font-black whitespace-nowrap"></span>
+                    <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-full bg-black/40 text-xs font-extrabold whitespace-nowrap">TD-001</span>
                 </div>
+                <h3 id="detailFullName" class="text-xl max-[389px]:text-lg sm:text-3xl font-extrabold leading-tight mt-2 break-words">Tên VĐV</h3>
+                <div id="detailClub" class="text-sm font-bold text-teal-100 mt-0.5 leading-snug">TT Pickleball Tam Điệp</div>
             </div>
 
-            <div class="p-5 sm:p-6 space-y-5">
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    <div class="sm:col-span-3 p-3.5 sm:p-4 rounded-2xl score-box-td">
+            <div id="detailScrollArea" class="overflow-y-auto overscroll-contain min-h-0 p-4 sm:p-6 space-y-3 sm:space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl score-box-td">
                         <div class="text-xs font-extrabold text-td-dark">Điểm Tam Điệp</div>
-                        <div id="detailTdScore" class="font-display text-4xl sm:text-5xl leading-none font-extrabold text-td-dark tabular-nums mt-2">3.20</div>
-                        <div id="detailNetChange" class="mt-2.5 text-xs font-bold text-td-dark"></div>
+                        <div id="detailTdScore" class="font-display text-4xl leading-none font-extrabold text-td-dark tabular-nums mt-1.5">3.20</div>
+                        <div id="detailNetChange" class="mt-2 text-xs font-bold text-td-dark"></div>
                     </div>
-                    <div class="sm:col-span-2 p-3.5 sm:p-4 rounded-2xl bg-gray-50 border border-gray-200 min-w-0">
+                    <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 min-w-0">
                         <div class="text-xs font-bold text-gray-500">Điểm gốc</div>
-                        <div id="detailRefScore" class="font-display text-3xl leading-none font-extrabold text-gray-700 tabular-nums mt-2">3.10</div>
-                        <div class="mt-2.5 text-xs text-gray-500 space-y-0.5">
-                            <div id="detailRefSource" class="font-bold break-words">PickleTour</div>
-                            <div id="detailRefMatches">15 trận tham khảo</div>
-                            <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-td-dark font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
+                        <div id="detailRefScore" class="font-display text-4xl leading-none font-extrabold text-gray-600 tabular-nums mt-1.5">3.10</div>
+                        <div class="mt-2 text-xs text-gray-600">
+                            <span id="detailRefSource" class="font-bold break-words">PickleTour</span>, <span id="detailRefMatches">15 trận</span>
                         </div>
                     </div>
                 </div>
 
-                <dl class="grid grid-cols-2 gap-x-4 gap-y-3.5 text-sm">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span id="detailVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold">✓ Đã xác thực nguồn</span>
+                    <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-xs text-td-dark font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
+                </div>
+
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
                     <div>
                         <dt class="text-xs text-gray-500">Giới tính, năm sinh</dt>
-                        <dd id="detailGenderYear" class="font-extrabold text-gray-900 mt-0.5">Nam • 1990</dd>
+                        <dd id="detailGenderYear" class="font-extrabold text-gray-900">Nam • 1990</dd>
                     </div>
                     <div>
                         <dt class="text-xs text-gray-500">Điện thoại / Zalo</dt>
-                        <dd id="detailPhone" class="font-extrabold text-gray-900 mt-0.5">0912 458 301</dd>
+                        <dd id="detailPhone" class="font-extrabold text-gray-900">0912 458 301</dd>
                     </div>
-                    <div class="col-span-2 border-t border-gray-200 pt-3.5">
+                    <div class="col-span-2">
                         <dt class="text-xs text-gray-500">Kinh nghiệm & nhận xét chuyên môn</dt>
-                        <dd id="detailNotes" class="text-gray-800 font-medium mt-0.5 leading-relaxed">Lối đánh chắc chắn, bắt lưới tốt.</dd>
+                        <dd id="detailNotes" class="text-gray-800 font-medium leading-snug">Lối đánh chắc chắn, bắt lưới tốt.</dd>
                     </div>
                 </dl>
 
                 <!-- NÚT GỬI YÊU CẦU CHỈNH SỬA HỒ SƠ DÀNH CHO VĐV -->
-                <button type="button" id="btnDetailRequestEdit" class="w-full px-4 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-sm text-amber-950 flex items-center gap-3 transition">
+                <button type="button" id="btnDetailRequestEdit" class="w-full px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-sm text-amber-950 flex items-center gap-3 transition">
                     <i data-lucide="file-pen-line" class="w-5 h-5 text-amber-700 shrink-0"></i>
-                    <span class="flex-1"><strong class="font-extrabold">Sai thông tin hoặc ảnh?</strong> Gửi yêu cầu sửa, BTC sẽ duyệt.</span>
+                    <span class="flex-1"><strong class="font-extrabold">Sai thông tin?</strong> Gửi yêu cầu sửa</span>
                     <i data-lucide="chevron-right" class="w-5 h-5 text-amber-700 shrink-0"></i>
                 </button>
 
                 <!-- Lịch sử điểm: mặc định thu gọn, bấm tiêu đề để mở -->
                 <details id="detailHistoryBox" class="group rounded-2xl border border-gray-200 overflow-hidden">
-                    <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none px-4 py-3.5 flex items-center gap-3 bg-gray-50 hover:bg-gray-100 transition">
+                    <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none px-4 py-2.5 flex items-center gap-3 bg-gray-50 hover:bg-gray-100 transition">
                         <div class="flex-1 min-w-0">
                             <h4 class="text-sm sm:text-base font-extrabold text-gray-900 leading-snug">Lịch sử giải đấu và biến động điểm</h4>
                             <div id="detailHistorySummary" class="text-xs text-gray-600 mt-0.5"></div>
@@ -3767,10 +3764,9 @@
             }
 
             document.getElementById('detailFullName').innerText = p.name;
-            document.getElementById('detailStickyName').innerText = p.name;
             document.getElementById('detailRefScore').innerText = Number(p.refScore).toFixed(2);
-            document.getElementById('detailRefSource').innerText = `Nguồn: ${p.refSource || 'Chưa có'}`;
-            document.getElementById('detailRefMatches').innerText = `${p.refMatches || 0} trận tham khảo`;
+            document.getElementById('detailRefSource').innerText = (p.refSource && p.refSource !== 'Chưa có') ? p.refSource : 'Chưa có nguồn';
+            document.getElementById('detailRefMatches').innerText = `${p.refMatches || 0} trận`;
 
             const refLink = document.getElementById('detailRefLink');
             if (p.refUrl) {
@@ -3785,14 +3781,14 @@
             const netDiff = Number((p.tdScore - p.refScore).toFixed(2));
             const netEl = document.getElementById('detailNetChange');
             if (netDiff > 0) {
-                netEl.className = 'mt-2.5 text-xs font-extrabold text-td-dark';
-                netEl.innerText = `Tích lũy tại Tam Điệp: +${netDiff.toFixed(2)} điểm`;
+                netEl.className = 'mt-2 text-xs font-extrabold text-td-dark';
+                netEl.innerText = `Tích lũy +${netDiff.toFixed(2)}`;
             } else if (netDiff < 0) {
-                netEl.className = 'mt-2.5 text-xs font-extrabold text-rose-700';
-                netEl.innerText = `Tích lũy tại Tam Điệp: ${netDiff.toFixed(2)} điểm`;
+                netEl.className = 'mt-2 text-xs font-extrabold text-rose-700';
+                netEl.innerText = `Tích lũy ${netDiff.toFixed(2)}`;
             } else {
-                netEl.className = 'mt-2.5 text-xs font-bold text-gray-600';
-                netEl.innerText = 'Giữ nguyên so với điểm gốc đối chiếu ban đầu';
+                netEl.className = 'mt-2 text-xs font-bold text-gray-600';
+                netEl.innerText = 'Bằng điểm gốc';
             }
 
             document.getElementById('detailGenderYear').innerText = `${p.gender} • ${p.birthYear}`;
