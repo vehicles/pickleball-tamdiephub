@@ -2500,9 +2500,9 @@
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
                         return {
-                            players: Array.isArray(parsed.players) ? parsed.players.map(applyClubRename) : [],
-                            events: Array.isArray(parsed.events) ? parsed.events : [],
-                            editRequests: Array.isArray(parsed.editRequests) ? parsed.editRequests : []
+                            players: Array.isArray(parsed.players) ? parsed.players.map(cleanHubRecord).filter(Boolean).map(applyClubRename) : [],
+                            events: Array.isArray(parsed.events) ? parsed.events.map(cleanHubRecord).filter(Boolean) : [],
+                            editRequests: Array.isArray(parsed.editRequests) ? parsed.editRequests.map(cleanHubRecord).filter(Boolean) : []
                         };
                     }
                 }
@@ -2531,9 +2531,42 @@
             saveLocalStateWith(appState);
         }
 
+        // ==================== LÀM SẠCH DỮ LIỆU KHÁCH GỬI ====================
+        // Mã hồ sơ được ghép vào nút bấm và đường dẫn dữ liệu: không nhận mã có ký tự chèn được mã độc
+        function isSafeId(id) {
+            return /^[^\s'"`<>&\\/()]{1,200}$/.test(String(id ?? ''));
+        }
+
+        function safeImageSrc(v) {
+            const src = typeof v === 'string' ? v : '';
+            return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src) || /^https:\/\/[^\s'"`<>\\]+$/i.test(src) ? src : '';
+        }
+
+        // Dùng chung cho VĐV, sự kiện và yêu cầu sửa hồ sơ. Trả về null nếu mã không hợp lệ.
+        function cleanHubRecord(rec) {
+            if (!rec || typeof rec !== 'object' || !isSafeId(rec.id)) return null;
+            const out = { ...rec };
+            if ('avatar' in out) out.avatar = safeImageSrc(out.avatar);
+            if ('banner' in out) out.banner = safeImageSrc(out.banner);
+            if ('refUrl' in out) out.refUrl = normalizeSafeUrl(out.refUrl);
+            if ('playerId' in out && !isSafeId(out.playerId)) out.playerId = '';
+            if (out.proposed && typeof out.proposed === 'object' && 'avatar' in out.proposed) {
+                out.proposed = { ...out.proposed, avatar: safeImageSrc(out.proposed.avatar) };
+            }
+            return out;
+        }
+
+        // Hồ sơ lưu ở nhánh khác mà khai trùng mã của hồ sơ có thật thì bỏ, để không đè lên hồ sơ đó
+        function hubRecordsFromNode(val) {
+            if (!val || typeof val !== 'object') return [];
+            return Object.entries(val)
+                .filter(([key, rec]) => rec && (String(rec.id) === key || !Object.prototype.hasOwnProperty.call(val, String(rec.id))))
+                .map(([, rec]) => rec);
+        }
+
         function mergeRemoteRecords(remoteList, localList, blockedIdsSet) {
             const map = new Map();
-            remoteList.forEach((item) => {
+            remoteList.map(cleanHubRecord).forEach((item) => {
                 if (!item || !item.id || (blockedIdsSet && blockedIdsSet.has(String(item.id)))) return;
                 map.set(String(item.id), applyClubRename(item));
             });
@@ -2582,7 +2615,7 @@
                 ? raw
                 : (raw && typeof raw === 'object' ? Object.values(raw) : []);
             const ts = (r) => Number(String(r?.id || '').replace(/^reg_(\d+).*$/, '$1')) || 0;
-            return list.filter(r => r && r.id).map(applyClubRename).sort((a, b) => ts(a) - ts(b));
+            return list.filter(r => r && isSafeId(r.id)).map(applyClubRename).sort((a, b) => ts(a) - ts(b));
         }
 
         function stripPhone(obj) {
@@ -2721,7 +2754,7 @@
                         if (wipePlayersInProgress) return;
                         markHubDataLoaded('players');
                         const val = snap.val();
-                        const list = val && typeof val === 'object' ? Object.values(val) : [];
+                        const list = hubRecordsFromNode(val);
                         if (list.length > 0 && isPlayersWipedFlagSet()) {
                             setPlayersWipedFlag(false);
                         }
@@ -2739,7 +2772,7 @@
                     rtdbOnValue(rtdbRef(rtdb, EVENTS_COL), (snap) => {
                         markHubDataLoaded('events');
                         const val = snap.val();
-                        const list = val && typeof val === 'object' ? Object.values(val).map(normalizeEvent) : [];
+                        const list = hubRecordsFromNode(val).map(normalizeEvent);
                         appState.events = mergeRemoteRecords(list, appState.events, deletedEventIds).map(normalizeEvent);
                         applyPrivatePhones();
                         saveLocalState();
@@ -2797,7 +2830,7 @@
             adminUnsubs.push(rtdbOnValue(rtdbRef(rtdb, EDIT_REQUESTS_COL), (snap) => {
                 if (wipePlayersInProgress) return;
                 const val = snap.val();
-                const list = val && typeof val === 'object' ? Object.values(val) : [];
+                const list = hubRecordsFromNode(val);
                 appState.editRequests = mergeRemoteRecords(list, appState.editRequests || [], deletedEditReqIds);
                 saveLocalState();
                 renderAll();
@@ -4785,16 +4818,16 @@
 
                         <div class="flex items-start gap-3">
                             <div class="w-12 h-12 rounded-full ${avatarRingCls} font-black text-sm flex items-center justify-center shrink-0 overflow-hidden mt-0.5">
-                                ${p.avatar ? `<img src="${p.avatar}" alt="" class="w-full h-full object-cover">` : getInitials(p.name)}
+                                ${p.avatar ? `<img src="${p.avatar}" alt="" class="w-full h-full object-cover">` : escapeHtml(getInitials(p.name))}
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <button type="button" onclick="openPlayerDetailModal('${p.id}')" class="font-black text-base text-gray-900 hover:text-td text-left transition truncate">
                                         ${escapeHtml(p.name)}
                                     </button>
-                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">${p.code}</span>
+                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">${escapeHtml(p.code)}</span>
                                 </div>
-                                <div class="text-xs text-gray-500 mt-0.5">${p.gender} • ${p.birthYear || 1990}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">${escapeHtml(p.gender)} • ${escapeHtml(p.birthYear || 1990)}</div>
                                 <div class="text-xs font-bold text-td-dark mt-0.5 leading-snug">${escapeHtml(p.club)}</div>
                             </div>
                         </div>
@@ -4914,7 +4947,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-td text-white font-extrabold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                                ${prop.avatar ? `<img src="${prop.avatar}" alt="" class="w-full h-full object-cover">` : getInitials(req.currentName)}
+                                ${prop.avatar ? `<img src="${prop.avatar}" alt="" class="w-full h-full object-cover">` : escapeHtml(getInitials(req.currentName))}
                             </div>
                             <div class="min-w-0">
                                 <button type="button" onclick="openPlayerDetailModal('${escapeHtml(req.playerId)}')" class="font-extrabold text-base text-gray-900 hover:text-td text-left block truncate">
@@ -4957,7 +4990,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-800 font-extrabold text-xs flex items-center justify-center border border-amber-200 shrink-0 overflow-hidden">
-                                ${p.avatar ? `<img src="${p.avatar}" alt="" class="w-full h-full object-cover">` : getInitials(p.name)}
+                                ${p.avatar ? `<img src="${p.avatar}" alt="" class="w-full h-full object-cover">` : escapeHtml(getInitials(p.name))}
                             </div>
                             <div class="min-w-0">
                                 <button type="button" onclick="openPlayerDetailModal('${p.id}')" class="font-extrabold text-base text-gray-900 hover:text-td text-left block truncate">
@@ -4967,7 +5000,7 @@
                             </div>
                         </div>
                         <div class="text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl border border-gray-200/70 space-y-1">
-                            <div>📞 <strong>SĐT:</strong> ${escapeHtml(p.phone || "Chỉ BTC xem được")} • ${escapeHtml(p.gender)} (${p.birthYear || 1992})</div>
+                            <div>📞 <strong>SĐT:</strong> ${escapeHtml(p.phone || "Chỉ BTC xem được")} • ${escapeHtml(p.gender)} (${escapeHtml(p.birthYear || 1992)})</div>
                             <div>🎯 <strong>Điểm gốc:</strong> <span class="font-extrabold text-td-dark">${Number(p.refScore).toFixed(2)}</span> (${escapeHtml(p.refSource)})</div>
                             ${playerDupWarningHtml(p)}
                         </div>
@@ -5372,7 +5405,7 @@
                         <div class="p-3.5 rounded-2xl score-box-td flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-10 h-10 rounded-full bg-td text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                                    ${getInitials(pair.vdv1Name)}
+                                    ${escapeHtml(getInitials(pair.vdv1Name))}
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-black uppercase tracking-wider text-td-dark block">VĐV 1</span>
@@ -5390,7 +5423,7 @@
                         <div class="p-3.5 rounded-2xl ${vdv2HasName ? 'bg-amber-50/70 border border-amber-200/90' : 'bg-gray-50/80 border border-dashed border-gray-200'} flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-10 h-10 rounded-full ${vdv2HasName ? 'bg-amber-500 text-white' : 'bg-gray-200 text-gray-500'} font-black text-xs flex items-center justify-center shrink-0">
-                                    ${vdv2HasName ? getInitials(pair.vdv2Name) : '?'}
+                                    ${vdv2HasName ? escapeHtml(getInitials(pair.vdv2Name)) : '?'}
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-black uppercase tracking-wider ${vdv2HasName ? 'text-amber-800' : 'text-gray-400'} block">VĐV 2 (Partner)</span>
