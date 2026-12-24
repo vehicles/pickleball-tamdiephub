@@ -194,7 +194,7 @@
             box-shadow: 0 8px 22px -8px rgba(234, 88, 12, 0.15);
         }
 
-        /* Cửa sổ hồ sơ VĐV: bìa xanh + ảnh đại diện lớn nhô nửa ra ngoài khung, viền theo hạng */
+        /* Cửa sổ hồ sơ VĐV: bìa xanh + ảnh đại diện lớn nằm giữa bìa và nội dung, viền theo hạng */
         .player-cover {
             position: relative;
             overflow: hidden;
@@ -1056,18 +1056,24 @@
          MODAL CHI TIẾT HỒ SƠ VĐV & LỊCH SỬ ĐIỂM
     ====================================================================== -->
     <div id="playerDetailModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-        <!-- pt-16/20 = nửa ảnh đại diện nhô lên khỏi khung; max-h-full bám đúng vùng nhìn thấy trên iPhone -->
-        <div class="relative max-w-2xl w-full max-h-full pt-16 max-[389px]:pt-14 sm:pt-20 flex flex-col animate-view">
-            <div id="detailAvatarBox" class="player-avatar absolute top-0 left-4 sm:left-7 z-20 w-32 h-32 max-[389px]:w-28 max-[389px]:h-28 sm:w-40 sm:h-40 text-4xl"></div>
-            <div class="relative min-h-0 bg-white rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+        <!-- max-h-full bám đúng vùng nhìn thấy trên iPhone -->
+        <div class="relative max-w-2xl w-full max-h-full bg-white rounded-3xl flex flex-col shadow-2xl overflow-hidden animate-view">
             <button type="button" onclick="closeModal('playerDetailModal')" aria-label="Đóng" class="absolute top-2.5 right-2.5 z-20 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold flex items-center justify-center transition">✕</button>
-            <div class="player-cover shrink-0 min-h-[5.5rem] sm:min-h-[7rem] pl-[10rem] max-[389px]:pl-[8.75rem] sm:pl-[13.5rem] pr-4 pt-3.5 pb-3.5 sm:pt-5 sm:pb-5 text-white">
+            <div class="player-cover shrink-0 min-h-[7rem] sm:min-h-[8.5rem] px-4 sm:px-6 pt-4 sm:pt-5 pb-2.5 sm:pb-3 text-white flex flex-col">
                 <div class="flex flex-wrap items-center gap-1.5 pr-10">
                     <span id="detailRankBadge" class="px-2.5 py-0.5 rounded-full bg-white text-gray-900 text-xs font-black whitespace-nowrap"></span>
                     <span id="detailCodeBadge" class="px-2.5 py-0.5 rounded-full bg-black/40 text-xs font-extrabold whitespace-nowrap">TD-001</span>
                 </div>
-                <h3 id="detailFullName" class="text-xl max-[389px]:text-lg sm:text-3xl font-extrabold leading-tight mt-2 break-words">Tên VĐV</h3>
-                <div id="detailClub" class="text-sm font-bold text-teal-100 mt-0.5 leading-snug">TT Pickleball Tam Điệp</div>
+                <h3 id="detailFullName" class="mt-auto pt-3 pl-36 max-[389px]:pl-32 sm:pl-44 text-2xl max-[389px]:text-xl sm:text-3xl font-extrabold leading-tight break-words">Tên VĐV</h3>
+            </div>
+            <!-- Ảnh đại diện nằm giữa: nửa trên đè bìa xanh, nửa dưới trên nền trắng -->
+            <div class="relative shrink-0 min-h-[4rem] max-[389px]:min-h-[3.5rem] sm:min-h-[4.5rem] pl-40 max-[389px]:pl-36 sm:pl-[12.5rem] pr-4 pt-2 sm:pt-3">
+                <div id="detailAvatarBox" class="player-avatar absolute left-4 sm:left-6 top-0 -translate-y-1/2 z-10 w-32 h-32 max-[389px]:w-28 max-[389px]:h-28 sm:w-36 sm:h-36 text-4xl"></div>
+                <div id="detailClub" class="text-sm sm:text-base font-extrabold text-td-dark leading-snug">TT Pickleball Tam Điệp</div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                    <span id="detailVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold">✓ Đã xác thực nguồn</span>
+                    <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-xs text-td-dark font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
+                </div>
             </div>
 
             <div id="detailScrollArea" class="overflow-y-auto overscroll-contain min-h-0 p-4 sm:p-6 space-y-3 sm:space-y-4">
@@ -1081,14 +1087,9 @@
                         <div class="text-xs font-bold text-gray-500">Điểm gốc</div>
                         <div id="detailRefScore" class="font-display text-4xl leading-none font-extrabold text-gray-600 tabular-nums mt-1.5">3.10</div>
                         <div class="mt-2 text-xs text-gray-600">
-                            <span id="detailRefSource" class="font-bold break-words">PickleTour</span>, <span id="detailRefMatches">15 trận</span>
+                            <span id="detailRefSource" class="font-bold break-words">PickleTour</span><span id="detailRefMatches">, 15 trận</span>
                         </div>
                     </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span id="detailVerifyBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold">✓ Đã xác thực nguồn</span>
-                    <a id="detailRefLink" href="#" target="_blank" rel="noopener" class="text-xs text-td-dark font-extrabold hover:underline hidden">Xem hồ sơ gốc ↗</a>
                 </div>
 
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
@@ -1124,7 +1125,6 @@
                     </summary>
                     <div id="detailHistoryTimeline" class="px-4"></div>
                 </details>
-            </div>
             </div>
         </div>
     </div>
@@ -3754,10 +3754,12 @@
             avatarBox.style.setProperty('--player-ring', ['', '#FACC15', '#CBD5E1', '#FB923C'][rank] || '#5FC6C9');
 
             document.getElementById('detailCodeBadge').innerText = p.code;
+            // "Chưa có" / "Chưa có điểm — ... (Tryout)": không có nguồn ngoài, điểm do BTC chấm
+            const hasRefSource = Boolean(p.refSource) && !String(p.refSource).startsWith('Chưa có');
             const vBadge = document.getElementById('detailVerifyBadge');
             if (p.verifyStatus === 'verified') {
                 vBadge.className = 'px-2.5 py-0.5 rounded-full bg-teal-200 text-gray-950 text-xs font-extrabold';
-                vBadge.innerText = '✓ Đã xác thực nguồn';
+                vBadge.innerText = hasRefSource ? '✓ Đã xác thực nguồn' : '✓ BTC đã xác thực';
             } else {
                 vBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-300 text-gray-950 text-xs font-extrabold';
                 vBadge.innerText = '⏳ Điểm tự khai / Tryout';
@@ -3765,8 +3767,8 @@
 
             document.getElementById('detailFullName').innerText = p.name;
             document.getElementById('detailRefScore').innerText = Number(p.refScore).toFixed(2);
-            document.getElementById('detailRefSource').innerText = (p.refSource && p.refSource !== 'Chưa có') ? p.refSource : 'Chưa có nguồn';
-            document.getElementById('detailRefMatches').innerText = `${p.refMatches || 0} trận`;
+            document.getElementById('detailRefSource').innerText = hasRefSource ? p.refSource : 'Chưa có nguồn';
+            document.getElementById('detailRefMatches').innerText = hasRefSource ? `, ${p.refMatches || 0} trận` : '';
 
             const refLink = document.getElementById('detailRefLink');
             if (p.refUrl) {
